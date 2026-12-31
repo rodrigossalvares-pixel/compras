@@ -29,7 +29,7 @@ Atualizado em 30/12/2026.
 - Firebase: Firestore (banco) e Authentication (login com Google), plano grátis Spark.
 - Hospedagem: GitHub Pages, em repositório público.
 - `sw.js` guarda os arquivos para abrir sem internet.
-- Visual: sempre escuro e minimalista. Fundo `#0c0f0e`, texto `#eceee9`, verde-limão `#d6ee86` só no que se toca. Títulos em Fraunces, texto em Figtree.
+- Visual: sempre escuro e minimalista. Fundo `#0a0c0b`, texto `#eceee9`, verde-limão `#d6ee86` só no que se toca. Títulos em Fraunces, texto em Figtree.
 - Logo: `logo.svg`, uma casinha em linha com alça de sacola. Os ícones PNG saem dela.
 
 ## Custo

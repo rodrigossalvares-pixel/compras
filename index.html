@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nossa Casa</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0c0f0e">
+<meta name="theme-color" content="#0a0c0b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nossa Casa">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?v=3">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" href="icon-192.png?v=4">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <style>
 @font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{color-scheme:dark;--bg:#0c0f0e;--ink:#eceee9;--dim:#909b95;--line:#1b211e;--edge:#3b4641;--pop:#d6ee86;--popink:#12180f;--red:#d6ee86;--onred:#12180f;--soft:#171d1a;--field:#151a18;--card:#121614;--bad:#ff8a7d}
+:root{color-scheme:dark;--bg:#0a0c0b;--ink:#eceee9;--dim:#909b95;--line:#ffffff12;--edge:#3b4641;--pop:#d6ee86;--popink:#12180f;--red:#d6ee86;--onred:#12180f;--soft:#1a201d;--field:#141816;--card:#121614;--bad:#ff8a7d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
@@ -25,25 +25,29 @@ input,select{width:100%;height:50px;padding:0 14px;border:1.5px solid var(--edge
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}header :focus-visible,#gate :focus-visible{outline-color:var(--pop)}
 [hidden]{display:none!important}
 .wrap{width:100%;max-width:720px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
-.main{background:var(--red);color:var(--onred);border-radius:14px;font-weight:600;padding:0 20px;min-height:52px}
-.sec{border:1.5px solid var(--edge);border-radius:14px;font-weight:600;padding:0 16px;min-height:48px}
+.main{background:linear-gradient(#e2f69b,#cbe576);color:var(--onred);border-radius:16px;font-weight:600;padding:0 20px;min-height:54px}
+.sec{background:var(--card);border:1px solid #ffffff1f;border-radius:16px;font-weight:600;padding:0 18px;min-height:48px}
+button{transition:transform .12s,opacity .12s}button:active:not(:disabled){transform:scale(.97);opacity:.85}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}@keyframes tick{from{transform:scale(.6)}60%{transform:scale(1.15)}}
+#view.in{animation:up .24s ease-out}.pop .box{animation:tick .3s ease-out}dialog[open]{animation:up .2s ease-out}
 .txt{color:var(--red);font-weight:600;padding:0 6px}
 .err{color:var(--bad);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{padding-block:calc(22px + env(safe-area-inset-top,0px)) 14px;flex:none}
+header{padding-block:calc(26px + env(safe-area-inset-top,0px)) 12px;flex:none}
 header .t{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:30px}#count{font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}#count:empty{display:none}
-#add{display:flex;gap:10px;margin-top:18px}
-#q{flex:1;height:52px;padding:14px 16px;border:0;border-radius:14px;background:var(--field);color:var(--ink);line-height:24px;resize:none;overflow:hidden;white-space:nowrap}#q::placeholder{color:var(--dim)}
-#addb{flex:none;width:52px;padding:0;background:var(--pop);color:var(--popink);font-size:28px;font-weight:400;line-height:1}
+h1{font-size:34px;font-weight:400;letter-spacing:-.025em}#count{font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}#count:empty{display:none}
+#add{display:flex;gap:4px;margin-top:18px;padding:5px;background:var(--field);border:1px solid var(--line);border-radius:20px;transition:border-color .15s}#add:focus-within{border-color:#d6ee8680}
+#q{flex:1;height:48px;padding:12px 14px;border:0;outline:0!important;background:none;color:var(--ink);line-height:24px;resize:none;overflow:hidden;white-space:nowrap}#q::placeholder{color:var(--dim)}
+#addb{flex:none;width:48px;min-height:48px;padding:0;border-radius:15px;font-size:27px;font-weight:400;line-height:1}
 #sug{display:flex;flex-wrap:wrap;gap:8px}#sug button{background:var(--soft);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600;margin-top:12px}
 #msg{background:var(--soft);padding-block:10px;font-size:14px;font-weight:600;flex:none}
-#upd{background:var(--soft);flex:none}#upd .wrap{display:flex;align-items:center;gap:12px;padding-block:8px;font-size:15px;font-weight:600}#upd span{flex:1}#upd .main{flex:none;min-height:44px;font-size:15px}
+#upd{background:#d6ee8612;flex:none}#upd .wrap{display:flex;align-items:center;gap:12px;padding-block:8px;font-size:15px;font-weight:600}#upd span{flex:1}#upd .main{flex:none;min-height:44px;font-size:15px}
 
 main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 main .wrap{padding-block:10px 110px}
-h2{font-size:22px;padding:28px 0 6px}h3{font-size:13px;font-weight:500;color:var(--dim);padding:22px 0 2px}
+h2{font-size:23px;font-weight:400;padding:30px 0 10px}h3{font-size:13px;font-weight:500;color:var(--dim);padding:20px 4px 8px}h2+.hint{margin:-4px 0 12px}
+.card,details{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0 8px 0 16px}.card .row:last-child{border:0}
 .row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .row .go{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:8px 0;min-height:60px}
 .row b{font-weight:500;font-size:17px;overflow-wrap:anywhere;display:block}.row small{font-size:14px;color:var(--dim);display:block;overflow-wrap:anywhere}
@@ -52,29 +56,29 @@ h2{font-size:22px;padding:28px 0 6px}h3{font-size:13px;font-weight:500;color:var
 .on .box{background:var(--red);border-color:var(--red)}.on .box svg{visibility:visible}.on b{text-decoration:line-through;color:var(--dim)}
 .qty{flex:none;margin-left:auto;padding:4px 6px;font-size:15px;font-weight:500;color:var(--dim);white-space:nowrap}
 .more{flex:none;width:44px;color:var(--dim);font-size:22px;font-weight:700}
-.plus{flex:none;margin-left:10px;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--red);font-size:24px;line-height:1}
+.plus{flex:none;margin:0 4px 0 10px;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--red);font-size:24px;line-height:1}
 .plus.ok{background:none;font-size:18px}
 .row .sec{flex:none;min-height:40px;font-size:14px;border-radius:20px}
 .end{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0}.end .main{flex:1 1 220px}
 .empty{padding:48px 0;max-width:32ch}.empty h2{font-size:30px;padding:0 0 10px}.empty p{color:var(--dim);margin-bottom:18px}
 .hint{color:var(--dim);font-size:15px;padding-top:2px}
-details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 0;min-height:64px}summary::-webkit-details-marker{display:none}
+details{margin-bottom:10px;padding-right:16px}summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 0;min-height:64px}summary::-webkit-details-marker{display:none}
 summary span:first-child{flex:1}summary b{display:block;font-size:17px;font-weight:500}summary small{color:var(--dim);font-size:14px}summary strong{white-space:nowrap;font-weight:600}
 summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
 details .row:last-of-type{border:0}
 #find,#nome{margin-top:16px}
 
-nav{flex:none;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{flex:none;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:8px 10px}
-nav button{font-weight:600;font-size:13px;border-radius:12px;min-height:46px;color:var(--dim);padding:0}
+nav button{display:grid;justify-items:center;align-content:center;gap:4px;font-weight:500;font-size:12px;min-height:54px;color:var(--dim);padding:0;transition:color .15s}nav svg,.g{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav svg{width:23px;height:23px}
 nav [aria-current=page]{color:var(--red)}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--soft);color:var(--ink);border:1px solid var(--edge);border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:54px;z-index:5;box-shadow:0 10px 30px #0003}
 #toast span{flex:1;overflow-wrap:anywhere}#toast button{font-weight:600;color:var(--pop);padding:0 12px}
-dialog{border:0;border-radius:22px;padding:24px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000b}
+dialog{border:1px solid var(--line);border-radius:26px;padding:24px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000b}
 dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}dialog label input,dialog label select,#gate label input{margin-top:6px;font-size:16px;font-weight:400}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.btns .main{flex:1}
-#gate{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding-block:calc(64px + env(safe-area-inset-top,0px)) 32px}
-#gate .wrap{max-width:440px;display:grid;gap:16px}#gate h1{font-size:46px}#gate p{color:var(--dim)}#gate label{margin:0}#gate input{border:0}
+#gate{position:fixed;inset:0;z-index:9;background:radial-gradient(75% 38% at 50% 40%,#1b2a1c,transparent) var(--bg);overflow:auto;padding-block:calc(40px + env(safe-area-inset-top,0px)) calc(36px + env(safe-area-inset-bottom,0px))}
+#gate .wrap{max-width:440px;min-height:100%;display:grid;align-content:end;gap:16px}#gate h1{font-size:48px}#gate .g{width:76px;height:76px;color:var(--pop);stroke-width:2.1;margin:0 0 4px -6px}#gate p{color:var(--dim)}#gate label{margin:0}#gate input{border:0}
 #gate .txt{color:var(--ink)}#gate #gErr{font-weight:600;color:var(--bad)}
 </style>
 
@@ -88,10 +92,11 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
 <div id="msg" role="status" hidden><div class="wrap" id="msgt"></div></div>
 <div id="upd" role="status" hidden><div class="wrap"><span>Tem versão nova do app.</span><button class="main" id="updb">Atualizar</button></div></div>
 <main id="main"><div class="wrap" id="view"><p class="hint" style="padding-top:28px">Abrindo a lista…</p></div></main>
-<nav aria-label="Telas"><div class="wrap"><button data-tab="lista">Lista</button><button data-tab="sempre">De sempre</button><button data-tab="historico">Histórico</button><button data-tab="mais">Mais</button></div></nav>
+<nav aria-label="Telas"><div class="wrap"><button data-tab="lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3.500-3.500M4 16.500l2 2 3.500-3.500M13.500 7.500H20M13.500 17H20"/></svg>Lista</button><button data-tab="sempre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H8.500A4.500 4.500 0 0 0 4 10.500v.5M7 21l-3-3 3-3M4 18h11.500a4.500 4.500 0 0 0 4.500-4.500V13"/></svg>De sempre</button><button data-tab="historico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Histórico</button><button data-tab="mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h7M17 7.500h3M4 16.500h3M13 16.500h7"/><circle cx="14" cy="7.500" r="2.500"/><circle cx="10" cy="16.500" r="2.500"/></svg>Mais</button></div></nav>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tb">Desfazer</button></div>
 
 <section id="gate" hidden><div class="wrap">
+  <svg class="g" viewBox="0 0 36 36" aria-hidden="true"><path d="M8.5 16.6 18 9l9.5 7.6v8.9c0 2.6-1.1 3.7-3.2 3.7H11.700c-2.100 0-3.200-1.100-3.200-3.700z"/><path d="M14.100 19v.6a3.900 3.900 0 0 0 7.800 0V19"/></svg>
   <h1>Nossa Casa</h1>
   <p id="gMsg"></p>
   <button class="main" id="gLogin">Entrar com Google</button>
@@ -170,7 +175,7 @@ function cloud({f,db},code){ // compartilhado, com cópia no aparelho para usar 
   set:(c,id,d)=>f.setDoc(ref(c,id),d).catch(onErr),merge:(c,id,p)=>f.setDoc(ref(c,id),p,{merge:true}).catch(onErr),del:(c,id)=>f.deleteDoc(ref(c,id)).catch(onErr)}}
 function onErr(e){toast(e?.code==='permission-denied'?'O banco recusou o acesso. Falta publicar as regras no Firebase.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
 
-let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,deferred=null,ver=0;
+let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,deferred=null,ver=0,pop='';
 const setI=(id,d)=>{items.set(id,d);store.set('items',id,d);draw()},delI=id=>{items.delete(id);store.del('items',id);draw()};
 const patch=(id,p)=>{const o=items.get(id);if(!o)return;items.set(id,{...o,...p});store.merge('items',id,p);draw()};
 const setT=(id,d)=>{trips.set(id,d);store.set('trips',id,d);draw()},delT=id=>{trips.delete(id);store.del('trips',id);draw()};
@@ -204,24 +209,24 @@ const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const qt=q=>q?`<span class="qty">${esc(/^\d+$/.test(q)?q+'×':q)}</span>`:'';
 const tick='<span class="box"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></span>';
 const who=i=>i.by&&i.by!==me?'por '+i.by:'';
-const row=i=>`<div class="row${i.st==='cart'?' on':''}"><button class="go" role="checkbox" aria-checked="${i.st==='cart'}" data-a="tick" data-id="${esc(i.id)}">${tick}<span><b>${esc(i.name)}</b><small>${esc([i.note,who(i)].filter(Boolean).join(' · '))}</small></span>${qt(i.qty)}</button><button class="more" data-a="edit" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.name)}">⋯</button></div>`;
+const row=i=>`<div class="row${i.st==='cart'?' on':''}${i.id===pop?' pop':''}"><button class="go" role="checkbox" aria-checked="${i.st==='cart'}" data-a="tick" data-id="${esc(i.id)}">${tick}<span><b>${esc(i.name)}</b><small>${esc([i.note,who(i)].filter(Boolean).join(' · '))}</small></span>${qt(i.qty)}</button><button class="more" data-a="edit" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.name)}">⋯</button></div>`;
 const plus=(id,name,on,x='')=>`<button class="plus${on?' ok':''}" data-a="back" data-id="${esc(id)}" ${x} aria-label="${on?esc(name)+' já está na lista':'Pôr '+esc(name)+' na lista'}"${on?' disabled':''}>${on?'✓':'+'}</button>`;
 const az=(a,b)=>a.name.localeCompare(b.name,'pt-BR');
 function vLista(){const L=S.L.filter(i=>i.st==='list'),C=S.L.filter(i=>i.st==='cart').sort((a,b)=>b.at-a.at),due=S.L.filter(i=>i.st==='off'&&i.due).sort((a,b)=>b.last-a.last).slice(0,5);let h='';
  if(!L.length&&!C.length)h=S.L.length?`<div class="empty"><h2>Lista vazia</h2><p>Escreva no campo acima ou traga de volta o que vocês sempre compram.</p><button class="main" data-tab="sempre">Ver os de sempre</button></div>`:`<div class="empty"><h2>Sua lista está vazia</h2><p>Escreva o que falta no campo acima. Pode pôr vários de uma vez, separados por vírgula.</p></div>`;
- for(const [s] of SEC){const g=L.filter(i=>(SEC.some(x=>x[0]===i.sec)?i.sec:OUT)===s).sort(az);if(g.length)h+=`<section><h3>${s}</h3>${g.map(row).join('')}</section>`}
- if(C.length)h+=`<section><h2>No carrinho</h2>${C.map(row).join('')}</section><div class="end"><button class="main" data-a="end">Fechar compra (${C.length})</button></div>`;
- if(due.length)h+=`<section><h2>Talvez esteja na hora</h2><p class="hint">Pelo ritmo das últimas compras.</p>${due.map(always).join('')}</section>`;
+ for(const [s] of SEC){const g=L.filter(i=>(SEC.some(x=>x[0]===i.sec)?i.sec:OUT)===s).sort(az);if(g.length)h+=`<section><h3>${s}</h3><div class="card">${g.map(row).join('')}</div></section>`}
+ if(C.length)h+=`<section><h2>No carrinho</h2><div class="card">${C.map(row).join('')}</div></section><div class="end"><button class="main" data-a="end">Fechar compra (${C.length})</button></div>`;
+ if(due.length)h+=`<section><h2>Talvez esteja na hora</h2><p class="hint">Pelo ritmo das últimas compras.</p><div class="card">${due.map(always).join('')}</div></section>`;
  if(L.length)h+=`<div class="end"><button class="sec" data-a="copy">Mandar a lista por mensagem</button></div>`;return h}
 const always=i=>`<div class="row"><button class="go" data-a="edit" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${i.buys.length?pl(i.buys.length,'compra','compras')+' · última '+day(i.last):'Ainda não comprado'}</small></span></button>${plus(i.id,i.name,i.st==='list')}</div>`;
 function vSempre(){const f=norm(find),L=S.L.filter(i=>!f||norm(i.name).includes(f)).sort((a,b)=>b.buys.length-a.buys.length||b.last-a.last||az(a,b));
  if(!S.L.length)return `<div class="empty"><h2>Nada por aqui ainda</h2><p>Tudo que entrar na lista fica guardado nesta tela, do mais comprado ao menos comprado.</p></div>`;
- return L.length?L.slice(0,300).map(always).join(''):`<p class="hint" style="padding-top:24px">Nada com esse nome.</p>`}
+ return L.length?`<div class="card" style="margin-top:16px">${L.slice(0,300).map(always).join('')}</div>`:`<p class="hint" style="padding-top:24px">Nada com esse nome.</p>`}
 const mon=t=>{const k=new Date(t).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return k[0].toUpperCase()+k.slice(1)};
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'agora':m<60?'há '+m+' min':m<1440&&new Date(t).getDate()===new Date().getDate()?'há '+Math.floor(m/60)+' h':day(t)};
 function vRecent(){const R=S.L.filter(i=>i.at>1e12).sort((a,b)=>b.at-a.at).slice(0,8);if(!R.length)return '';
- return `<section><h2>Últimas mexidas</h2><p class="hint">Marcou sem querer? Volte atrás por aqui, quando quiser.</p>${R.map(i=>{const w=i.who||i.by,raw=items.get(i.id)?.st,a=raw==='cart'?(i.st==='off'?'comprou':'marcou'):raw==='off'?'tirou da lista':'pôs na lista';
-  return `<div class="row"><span class="go"><span><b>${esc(i.name)}</b><small>${esc((w&&w!==me?w:'Você')+' '+a+' · '+ago(i.at))}</small></span></span>${i.st==='cart'?`<button class="sec" data-a="tick" data-id="${esc(i.id)}">Desmarcar</button>`:i.st==='off'?plus(i.id,i.name,false):''}</div>`}).join('')}</section>`}
+ return `<section><h2>Últimas mexidas</h2><p class="hint">Marcou sem querer? Volte atrás por aqui, quando quiser.</p><div class="card">${R.map(i=>{const w=i.who||i.by,raw=items.get(i.id)?.st,a=raw==='cart'?(i.st==='off'?'comprou':'marcou'):raw==='off'?'tirou da lista':'pôs na lista';
+  return `<div class="row"><span class="go"><span><b>${esc(i.name)}</b><small>${esc((w&&w!==me?w:'Você')+' '+a+' · '+ago(i.at))}</small></span></span>${i.st==='cart'?`<button class="sec" data-a="tick" data-id="${esc(i.id)}">Desmarcar</button>`:i.st==='off'?plus(i.id,i.name,false):''}</div>`}).join('')}</div></section>`}
 function vHist(){if(!S.T.length)return vRecent()+`<div class="empty"><h2>Nenhuma compra fechada</h2><p>Marque os itens na lista e toque em Fechar compra. Ela aparece aqui, pronta para repetir.</p></div>`;
  let h=vRecent(),m='';const inL=new Set(S.L.filter(i=>i.st==='list').map(i=>i.id));
  for(const t of S.T.slice(0,200)){const d=new Date(t.at),k=mon(t.at);
@@ -246,12 +251,13 @@ function draw(){calc();status();document.querySelectorAll('nav button').forEach(
  sug()}
 
 // ---------- toques ----------
-function go(t){tab=t;$('view').innerHTML='';lastH='';$('main').scrollTop=0;draw()}
+function go(t){tab=t;const v=$('view');v.classList.remove('in');void v.offsetWidth;v.classList.add('in');v.innerHTML='';lastH='';$('main').scrollTop=0;draw()}
 const link=()=>location.origin+location.pathname+'#L='+code;
 function invite(){$('iLink').value=link();$('dInv').showModal()}
 const send=(d,ok)=>navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(d.url||d.text).then(()=>toast(ok),()=>toast('O navegador não deixou copiar'));
 $('iX').onclick=()=>$('dInv').close();$('iSend').onclick=()=>send({title:'Nossa Casa',text:'Nossa lista de compras',url:link()},'Link copiado');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.tab)return go(b.dataset.tab);const a=b.dataset.a,id=b.dataset.id;if(!a||!store)return;calc();const i=S.L.find(x=>x.id===id);
+ if(a==='tick'&&i){pop=id;setTimeout(()=>{if(pop===id)pop=''},400);navigator.vibrate?.(10)}
  if(a==='tick'&&i)patch(id,{st:i.st==='cart'?'list':'cart',at:stamp(id),who:me});
  if(a==='edit'&&i)edit(i);
  if(a==='sug'&&i){const parts=$('q').value.split(/,(?!\d)|;/),q=(parts.pop().match(/^\s*(\d+(?:[.,]\d+)?)/)||[])[1]||'';$('q').value='';putMany([...parts.map(parse).filter(Boolean),{id,name:i.name,qty:q}]);$('q').focus()}
