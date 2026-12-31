@@ -6,7 +6,7 @@ Atualizado em 30/12/2026.
 ## O que o app faz
 
 - Funciona como app no celular (PWA): ícone na tela inicial, abre em tela cheia.
-- Entrada com conta do Google.
+- Entrada com conta do Google. A tela da lista cumprimenta a pessoa pelo nome, com a data.
 - Lista compartilhada: o que um marca aparece para o outro na hora.
 - Funciona sem sinal: guarda no celular e sobe quando a internet volta.
 - Itens separados por corredor automaticamente (hortifruti, carnes, limpeza etc.).

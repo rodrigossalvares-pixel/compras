@@ -36,7 +36,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 
 header{padding-block:calc(26px + env(safe-area-inset-top,0px)) 12px;flex:none}
 header .t{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:34px;font-weight:400;letter-spacing:-.025em}#count{font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}#count:empty{display:none}
+h1{font-size:34px;font-weight:400;letter-spacing:-.025em}#count{font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}#count:empty,#date:empty{display:none}#date{font-size:14px;color:var(--dim);margin-top:6px}#date::first-letter{text-transform:uppercase}#title{overflow-wrap:anywhere}
 #add{display:flex;gap:4px;margin-top:18px;padding:5px;background:var(--field);border:1px solid var(--line);border-radius:20px;transition:border-color .15s}#add:focus-within{border-color:#d6ee8680}
 #q{flex:1;height:48px;padding:12px 14px;border:0;outline:0!important;background:none;color:var(--ink);line-height:24px;resize:none;overflow:hidden;white-space:nowrap}#q::placeholder{color:var(--dim)}
 #addb{flex:none;width:48px;min-height:48px;padding:0;border-radius:15px;font-size:27px;font-weight:400;line-height:1}
@@ -86,7 +86,8 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
 </head>
 <body>
 <header><div class="wrap">
-  <div class="t"><h1 id="title">Compras</h1><span id="count"></span></div>
+  <div class="t"><h1 id="title">Nossa Casa</h1><span id="count"></span></div>
+  <p id="date"></p>
   <form id="add" autocomplete="off"><textarea id="q" rows="1" aria-label="Item para adicionar" placeholder="Ex.: 2 leite, pão, 1,5 kg frango" enterkeyhint="done" autocapitalize="sentences"></textarea><button class="main" id="addb" type="button" aria-label="Novo item">+</button></form>
   <div id="sug"></div>
 </div></header>
@@ -158,7 +159,7 @@ const R1=new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*(?:x\\s+|('+U+')\\s+)?\\s*(?:de\\s+
 function parse(t){t=t.replace(/^\s*(?:[-*•☐☑✓✔]|\[[ xX]?\])*\s*(?:\[[ xX]?\]\s*)?/,'').trim();let q='',m;
  if(m=t.match(R1)){q=m[1]+(m[2]?' '+m[2].toLowerCase():'');t=m[3]}else if(m=t.match(R2)){q=m[2]||m[3]||m[4]+' '+m[5].toLowerCase();t=m[1]}
  t=t.trim().slice(0,80);return norm(t)?{name:t[0].toUpperCase()+t.slice(1),qty:q}:null}
-const split=s=>s.split(/\n|;|,(?!\d)/).map(parse).filter(Boolean);
+const split=s=>s.split(/\n|;|(?<!\d),|,(?!\d)/).map(parse).filter(Boolean);
 
 // ---------- onde os dados ficam ----------
 const LS={get:k=>{try{return localStorage.getItem('compras:'+k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('compras:'+k):localStorage.setItem('compras:'+k,v)}catch{return false}return true}};
@@ -173,7 +174,9 @@ async function fbInit(){if(FBX)return FBX;const f=await import('./fb.js'),app=f.
  return FBX={f,db,auth:f.getAuth(app)}}
 function cloud({f,db},code){ // compartilhado, com cópia no aparelho para usar sem sinal
  const col=c=>f.collection(db,'lists',code,c),ref=(c,id)=>f.doc(db,'lists',code,c,id);
- return {sub(c,cb){f.onSnapshot(c==='trips'?f.query(col(c),f.orderBy('at','desc'),f.limit(500)):col(c),s=>cb(new Map(s.docs.map(d=>[d.id,d.data()]))),onErr)},
+ return {sub(c,cb){f.onSnapshot(c==='trips'?f.query(col(c),f.orderBy('at','desc'),f.limit(500)):col(c),{includeMetadataChanges:true},s=>{
+  if(c==='items'){if(!s.metadata.fromCache)LS.set('sinc',code);else if(!s.docs.length&&LS.get('sinc')!==code)return} // vazia só no aparelho: espera o servidor confirmar
+  cb(new Map(s.docs.map(d=>[d.id,d.data()])))},onErr)},
   set:(c,id,d)=>f.setDoc(ref(c,id),d).catch(onErr),merge:(c,id,p)=>f.setDoc(ref(c,id),p,{merge:true}).catch(onErr),del:(c,id)=>f.deleteDoc(ref(c,id)).catch(onErr)}}
 function onErr(e){toast(e?.code==='permission-denied'?'O banco recusou o acesso. Falta publicar as regras no Firebase.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
 
@@ -246,10 +249,11 @@ function vMais(){const inst=matchMedia('(display-mode: standalone)').matches||na
 <section><h2>App no celular</h2>${inst?'<p class="hint">Já está instalado neste aparelho.</p>':deferred?'<div class="end"><button class="main" data-a="inst">Instalar o app</button></div>':`<p class="hint">${ios?'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':'No Chrome, abra o menu dos três pontinhos e toque em Instalar app ou em Adicionar à tela inicial.'}</p>`}${ver?`<p class="hint">Versão ${ver}</p>`:''}</section>
 <section><h2>Cópia de segurança</h2><p class="hint">Um arquivo com a lista e o histórico inteiros.</p><div class="end"><button class="sec" data-a="bkp">Baixar cópia</button><button class="sec" data-a="rest">Restaurar cópia</button></div></section>
 ${mode==='cloud'?`<section><h2>Outra lista</h2><p class="hint">Antes de trocar, guarde o link desta em Convidar. Sem ele não dá para voltar.</p><div class="end"><button class="sec" data-a="other">Entrar em outra lista</button><button class="txt" data-a="out">Sair da conta</button></div></section>`:''}`}
-function sug(){const w=norm(($('q').value.split(/,(?!\d)|;/).pop()||'').replace(/^\s*\d+([.,]\d+)?\s*/,''));$('sug').innerHTML=w.length<2||tab!=='lista'?'':S.L.filter(i=>i.st!=='list'&&norm(i.name).split(' ').some((_,n,a)=>a.slice(n).join(' ').startsWith(w))).sort((a,b)=>b.buys.length-a.buys.length).slice(0,4).map(i=>`<button type="button" data-a="sug" data-id="${esc(i.id)}">${esc(i.name)}</button>`).join('')}
+function sug(){const w=norm(($('q').value.split(/(?<!\d),|,(?!\d)|;/).pop()||'').replace(/^\s*\d+([.,]\d+)?\s*/,''));$('sug').innerHTML=w.length<2||tab!=='lista'?'':S.L.filter(i=>i.st!=='list'&&norm(i.name).split(' ').some((_,n,a)=>a.slice(n).join(' ').startsWith(w))).sort((a,b)=>b.buys.length-a.buys.length).slice(0,4).map(i=>`<button type="button" data-a="sug" data-id="${esc(i.id)}">${esc(i.name)}</button>`).join('')}
 let lastH='';
 function draw(){calc();status();document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- $('title').textContent={lista:'Compras',sempre:'De sempre',historico:'Histórico',mais:'Mais'}[tab];$('add').hidden=tab!=='lista';
+ const nm=me.trim().split(/\s+/)[0];$('date').textContent=tab==='lista'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'';
+ $('title').textContent={lista:nm?'Olá, '+nm:'Nossa Casa',sempre:'De sempre',historico:'Histórico',mais:'Mais'}[tab];$('add').hidden=tab!=='lista';
  if(!gotI||!gotT){$('count').textContent='';const h=tab==='mais'&&store?vMais():off?`<div class="empty"><h2>A lista não abriu</h2><p>${esc(off)}</p><button class="sec" data-a="again0">Tentar de novo</button></div>`:'<p class="hint" style="padding-top:28px">Abrindo a lista…</p>';if(h!==lastH)$('view').innerHTML=lastH=h;return}
  const c=S.L.filter(i=>i.st==='cart').length,l=S.L.filter(i=>i.st==='list').length;$('count').textContent=tab==='lista'?(l?'Falta'+(l>1?'m ':' ')+l:c?'Tudo no carrinho':''):tab==='sempre'?(S.L.length?pl(S.L.length,'item','itens'):''):tab==='historico'&&S.T.length?pl(S.T.length,'compra','compras'):'';
  let v=$('view');if(tab==='sempre'){if(!$('find')){v.innerHTML='<input id="find" type="search" aria-label="Procurar item" placeholder="Procurar item"><div id="fl"></div>';$('find').value=find;$('find').oninput=e=>{find=e.target.value;draw()};lastH=''}v=$('fl')}
@@ -267,7 +271,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(a==='tick'&&i){pop=id;setTimeout(()=>{if(pop===id)pop=''},400);navigator.vibrate?.(10)}
  if(a==='tick'&&i)patch(id,{st:i.st==='cart'?'list':'cart',at:stamp(id),who:me});
  if(a==='edit'&&i)edit(i);
- if(a==='sug'&&i){const parts=$('q').value.split(/,(?!\d)|;/),q=(parts.pop().match(/^\s*(\d+(?:[.,]\d+)?)/)||[])[1]||'';$('q').value='';putMany([...parts.map(parse).filter(Boolean),{id,name:i.name,qty:q}]);$('q').focus()}
+ if(a==='sug'&&i){const parts=$('q').value.split(/(?<!\d),|,(?!\d)|;/),q=(parts.pop().match(/^\s*(\d+(?:[.,]\d+)?)/)||[])[1]||'';$('q').value='';putMany([...parts.map(parse).filter(Boolean),{id,name:i.name,qty:q}]);$('q').focus()}
  if(a==='back'){const t=b.dataset.t&&S.T.find(x=>x.id===b.dataset.t);putMany([t?t.items[b.dataset.n]:{id,name:i.name,qty:''}])}
  if(a==='again'){const t=S.T.find(x=>x.id===id);t&&putMany(t.items)}
  if(a==='delT'&&trips.has(id)){mergeT(id,{gone:true});toast('Compra apagada',()=>mergeT(id,{gone:false}))}
@@ -284,7 +288,7 @@ $('rest').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   for(const [id,i] of Object.entries(d.items||{}))if(ok.test(id)&&i&&typeof i.name==='string'&&i.name&&!items.has(id)){setI(id,{...clean(i),name:i.name.slice(0,80),st:['list','cart','off'].includes(i.st)?i.st:'off',at:+i.at||1});n++}
   for(const [id,t] of Object.entries(d.trips||{}))if(ok.test(id)&&t&&+t.at&&Array.isArray(t.items)&&!trips.has(id)){setT(id,t);n++}
   toast(n?'Cópia restaurada. '+pl(n,'registro voltou','registros voltaram')+'.':'Nada novo nessa cópia.')}catch{toast('Esse arquivo não é uma cópia da lista.')}};
-document.addEventListener('change',e=>{if(e.target.id==='nome'){me=e.target.value.trim();LS.set('nome',me);draw()}});
+document.addEventListener('change',e=>{if(e.target.id==='nome'){me=e.target.value.trim();LS.set('nome',me);setTimeout(draw,300)}});
 document.addEventListener('toggle',e=>{const t=e.target.dataset?.t;if(t&&e.target.tagName==='DETAILS'){e.target.open?open.add(t):open.delete(t)}},true);
 const ready=()=>store&&gotI&&gotT;
 const sendQ=()=>{const a=split($('q').value);if(!a.length){$('q').value='';sug();$('q').focus();return toast('Escreva o item e toque no +')}
@@ -317,7 +321,7 @@ $('fEnd').onsubmit=e=>{e.preventDefault();const v=money($('nTotal').value);if(Nu
 // ---------- entrada ----------
 const dead=t=>{off=t;draw()};
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
-function enter(c,fresh){LS.set('nome',me);LS.set('code',c);if(FBX&&uid)FBX.f.setDoc(FBX.f.doc(FBX.db,'users',uid),{code:c}).catch(()=>{});if(store)return location.reload();code=c;$('gate').hidden=true;connect(fresh)}
+function enter(c,fresh){LS.set('convite',null);LS.set('nome',me);LS.set('code',c);if(FBX&&uid)FBX.f.setDoc(FBX.f.doc(FBX.db,'users',uid),{code:c}).catch(()=>{});if(store)return location.reload();code=c;$('gate').hidden=true;connect(fresh)}
 function gate(inv,keep){$('gate').hidden=false;$('gName').value=me;$('gErr').textContent='';$('gLink').value='';$('gLogin').hidden=true;$('gNameL').hidden=false;
  $('gMsg').textContent=inv?'Este link é de outra lista. Entrar nela troca a lista deste celular.':'Crie a lista de vocês ou entre com o link que recebeu.';
  $('gNew').hidden=$('gJoinBox').hidden=!!inv;$('gGo').hidden=!inv;$('gKeep').hidden=!keep;$('gBack').hidden=!store;
@@ -330,24 +334,26 @@ function login(){$('gate').hidden=false;for(const k of ['gNameL','gNew','gGo','g
 async function logged(u){if(store||uid)return;uid=u.uid;if(!me){me=(u.displayName||'').trim().split(' ')[0].slice(0,20);LS.set('nome',me)}$('gate').hidden=true;
  const {h,saved}=pend;
  if(h&&saved&&h!==saved)return gate(h,saved);
- if(h)return enter(h);
- if(saved){code=saved;return connect()}
- let c;try{c=(await FBX.f.getDoc(FBX.f.doc(FBX.db,'users',uid))).data()?.code}catch{} // a lista da conta, em celular novo
- if(c)return enter(c);
+ if(saved){LS.set('convite',null);code=saved;return connect()}
+ let c;try{c=(await FBX.f.getDoc(FBX.f.doc(FBX.db,'users',uid))).data()?.code}catch{return dead('Não consegui buscar a sua lista. Confira a internet e tente de novo.')} // a lista da conta, em celular novo
+ if(h&&c&&h!==c)return gate(h,c);
+ if(h||c)return enter(h||c);
  gate()}
 function boot(){store.sub('items',m=>{items=m;gotI=1;draw();flush()});store.sub('trips',m=>{trips=m;gotT=1;draw();flush()})}
 async function connect(fresh){const slow=setTimeout(()=>{if(!gotI||!gotT)dead('Sem conexão. Abra uma vez com internet para baixar a lista neste celular.')},12000);
  store=cloud(FBX,code);
- if(fresh){const o=local().dump();for(const [id,d] of Object.entries(o.items))store.set('items',id,d);for(const [id,d] of Object.entries(o.trips))store.set('trips',id,d)}
+ if(fresh){LS.set('sinc',code);const o=local().dump();for(const [id,d] of Object.entries(o.items))store.set('items',id,d);for(const [id,d] of Object.entries(o.trips))store.set('trips',id,d)}
  boot();if(fresh)invite()}
-async function start(){const h=(location.hash.match(/L=([A-Za-z0-9]{20,})/)||[])[1],saved=LS.get('code');
- if(h)history.replaceState(null,'',location.pathname);
+async function start(){const n=(location.hash.match(/L=([A-Za-z0-9]{20,})/)||[])[1],saved=LS.get('code');
+ if(n){LS.set('convite',n);history.replaceState(null,'',location.pathname)}
+ const h=LS.get('convite');
  draw();
  if(!window.FB){mode='local';store=local();return boot()}
  mode='cloud';pend={h,saved};
  try{await fbInit()}catch{return dead('Não consegui carregar o app. Confira a internet e abra de novo.')}
  setTimeout(()=>{if(!store&&$('gate').hidden)dead('Não consegui conferir seu login. Confira a internet e tente de novo.')},12000);
  FBX.f.onAuthStateChanged(FBX.auth,u=>u?logged(u):store?location.reload():login())}
+addEventListener('hashchange',()=>/L=/.test(location.hash)&&location.reload());
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;draw()});addEventListener('appinstalled',()=>{deferred=null;draw()});
 // ---------- versão nova ----------
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const sw=navigator.serviceWorker;let going=false;
