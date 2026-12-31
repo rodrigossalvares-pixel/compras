@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lista de compras</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#103c2f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10231c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0d1512);--ink:light-dark(#15211c,#eef0e8);--dim:light-dark(#66736c,#93a199);--line:light-dark(#e6e9e1,#212e28);--edge:light-dark(#c3cabf,#3d4d45);--top:light-dark(#103c2f,#10231c);--topink:#f4f2ea;--pop:#d6ee86;--popink:#15211c;--red:light-dark(#103c2f,#d6ee86);--onred:light-dark(#fff,#15211c);--soft:light-dark(#edf2e2,#18271f);--field:light-dark(#fff,#121d18);--bad:light-dark(#b3261e,#ff8a7d)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.08;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+input,select{width:100%;height:50px;padding:0 14px;border:1.5px solid var(--edge);border-radius:12px;background:var(--field);color:var(--ink)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}header :focus-visible,#gate :focus-visible{outline-color:var(--pop)}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
+.main{background:var(--red);color:var(--onred);border-radius:14px;font-weight:600;padding:0 20px;min-height:52px}
+.sec{border:1.5px solid var(--edge);border-radius:14px;font-weight:600;padding:0 16px;min-height:48px}
+.txt{color:var(--red);font-weight:600;padding:0 6px}
+.err{color:var(--bad);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--top);color:var(--topink);padding-block:calc(24px + env(safe-area-inset-top,0px)) 22px;border-radius:0 0 26px 26px;flex:none}
+header .t{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:34px}#count{font-size:14px;font-weight:600;background:#ffffff1f;padding:5px 12px;border-radius:20px;white-space:nowrap}#count:empty{display:none}
+#add{display:flex;gap:10px;margin-top:18px}
+#q{flex:1;height:52px;padding:14px 16px;border:0;border-radius:14px;background:light-dark(#fff,#1b2c24);color:var(--ink);line-height:24px;resize:none;overflow:hidden;white-space:nowrap}#q::placeholder{color:var(--dim)}
+#addb{flex:none;width:52px;padding:0;background:var(--pop);color:var(--popink);font-size:28px;font-weight:400;line-height:1}
+#sug{display:flex;flex-wrap:wrap;gap:8px}#sug button{background:#ffffff24;color:var(--topink);border-radius:22px;padding:0 16px;font-weight:600;margin-top:12px}
+#msg{background:var(--soft);padding-block:10px;font-size:14px;font-weight:600;flex:none}
+
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+main .wrap{padding-block:10px 110px}
+h2{font-size:24px;padding:28px 0 6px}h3{font-size:14px;font-weight:600;color:var(--dim);padding:24px 0 4px}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.row .go{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:8px 0;min-height:60px}
+.row b{font-weight:500;font-size:17px;overflow-wrap:anywhere;display:block}.row small{font-size:14px;color:var(--dim);display:block;overflow-wrap:anywhere}
+.box{flex:none;width:26px;height:26px;border:2px solid var(--edge);border-radius:50%;display:grid;place-items:center}
+.box svg{width:15px;height:15px;stroke:var(--onred);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.on .box{background:var(--red);border-color:var(--red)}.on .box svg{visibility:visible}.on b{text-decoration:line-through;color:var(--dim)}
+.qty{flex:none;margin-left:auto;background:var(--soft);border-radius:8px;padding:4px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.more{flex:none;width:44px;color:var(--dim);font-size:22px;font-weight:700}
+.plus{flex:none;margin-left:10px;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--red);font-size:24px;line-height:1}
+.plus.ok{background:none;font-size:18px}
+.row .sec{flex:none;min-height:40px;font-size:14px;border-radius:20px}
+.end{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0}.end .main{flex:1 1 220px}
+.empty{padding:48px 0;max-width:32ch}.empty h2{font-size:30px;padding:0 0 10px}.empty p{color:var(--dim);margin-bottom:18px}
+.hint{color:var(--dim);font-size:15px;padding-top:2px}
+details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 0;min-height:64px}summary::-webkit-details-marker{display:none}
+summary span:first-child{flex:1}summary b{display:block;font-size:17px;font-weight:500}summary small{color:var(--dim);font-size:14px}summary strong{white-space:nowrap;font-weight:600}
+summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+details .row:last-of-type{border:0}
+#find,#nome{margin-top:16px}
+
+nav{flex:none;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:8px 10px}
+nav button{font-weight:600;font-size:13px;border-radius:12px;min-height:46px;color:var(--dim);padding:0}
+nav [aria-current=page]{background:var(--soft);color:var(--red)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:#15211c;color:#f4f2ea;border:1px solid #3d4d45;border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:54px;z-index:5;box-shadow:0 10px 30px #0003}
+#toast span{flex:1;overflow-wrap:anywhere}#toast button{font-weight:600;color:var(--pop);padding:0 12px}
+dialog{border:0;border-radius:22px;padding:24px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}dialog label input,dialog label select,#gate label input{margin-top:6px;font-size:16px;font-weight:400}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.btns .main{flex:1}
+#gate{position:fixed;inset:0;z-index:9;background:var(--top);color:var(--topink);overflow:auto;padding-block:calc(64px + env(safe-area-inset-top,0px)) 32px}
+#gate .wrap{max-width:440px;display:grid;gap:16px}#gate h1{font-size:46px}#gate p{opacity:.85}#gate label{margin:0}#gate input{border:0;background:#fff;color:#15211c}
+#gate .main{background:var(--pop);color:var(--popink)}#gate .sec{border-color:#ffffff66}#gate .txt{color:var(--topink)}#gErr{font-weight:600;opacity:1}
+</style>
+
+</head>
+<body>
+<header><div class="wrap">
+  <div class="t"><h1 id="title">Compras</h1><span id="count"></span></div>
+  <form id="add" autocomplete="off"><textarea id="q" rows="1" aria-label="Item para adicionar" placeholder="Ex.: 2 leite, pão, 1,5 kg frango" enterkeyhint="done" autocapitalize="sentences"></textarea><button class="main" id="addb" aria-label="Adicionar à lista">+</button></form>
+  <div id="sug"></div>
+</div></header>
+<div id="msg" role="status" hidden><div class="wrap" id="msgt"></div></div>
+<main id="main"><div class="wrap" id="view"><p class="hint" style="padding-top:28px">Abrindo a lista…</p></div></main>
+<nav aria-label="Telas"><div class="wrap"><button data-tab="lista">Lista</button><button data-tab="sempre">De sempre</button><button data-tab="historico">Histórico</button><button data-tab="mais">Mais</button></div></nav>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="tb">Desfazer</button></div>
+
+<section id="gate" hidden><div class="wrap">
+  <h1>Lista de compras</h1>
+  <p id="gMsg"></p>
+  <button class="main" id="gLogin">Entrar com Google</button>
+  <label id="gNameL">Seu nome<input id="gName" maxlength="20" autocomplete="given-name"></label>
+  <button class="main" id="gNew">Criar nossa lista</button>
+  <button class="main" id="gGo">Entrar na lista</button>
+  <button class="sec" id="gKeep">Continuar na minha</button>
+  <div id="gJoinBox" style="display:grid;gap:10px;margin-top:10px"><label>Recebeu um link? Cole aqui<input id="gLink" autocomplete="off" autocapitalize="none"></label><button class="sec" id="gJoin">Entrar com o link</button><p id="gErr" role="alert"></p></div>
+  <button class="txt" id="gBack">Voltar</button>
+</div></section>
+
+<dialog id="dEdit"><form id="fEdit" method="dialog" autocomplete="off"><h2>Editar item</h2>
+<label>Nome<input id="eName" maxlength="80" required></label>
+<label>Quantidade<input id="eQty" maxlength="20" placeholder="Ex.: 2 ou 1,5 kg"></label>
+<label>Corredor<select id="eSec"></select></label>
+<label>Observação<input id="eNote" maxlength="120" placeholder="Ex.: marca, sem lactose"></label>
+<div class="btns"><button type="button" class="sec" id="eX">Fechar</button><button class="main" id="eOk">Salvar</button></div>
+<div class="btns"><button type="button" class="txt" id="eOff">Tirar da lista</button><button type="button" class="txt" id="eDel">Apagar de vez</button></div>
+</form></dialog>
+<dialog id="dEnd"><form id="fEnd" method="dialog" autocomplete="off"><h2>Fechar compra</h2>
+<p id="endT" style="margin-bottom:14px"></p>
+<label>Onde foi (opcional)<input id="nPlace" maxlength="60"></label>
+<label>Total em R$ (opcional)<input id="nTotal" inputmode="decimal" maxlength="12" placeholder="0,00"></label>
+<p id="endE" role="alert" class="err"></p>
+<div class="btns"><button type="button" class="sec" id="nX">Voltar</button><button class="main" id="nOk">Guardar no histórico</button></div>
+</form></dialog>
+<dialog id="dInv"><h2>Convide para a lista</h2>
+<p style="margin-bottom:14px">Mande este link. Quem abrir entra na mesma lista, então mande só para quem vai usar.</p>
+<input id="iLink" readonly aria-label="Link da lista">
+<div class="btns" style="margin-top:12px"><button class="sec" id="iX">Fechar</button><button class="main" id="iSend">Mandar link</button></div>
+</dialog>
+<input type="file" id="rest" accept="application/json,.json" hidden>
+
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const SEC=[
+['Hortifruti','alface tomate cebola alho batata banana maca laranja limao limoes mamao manga uva abacaxi melancia melao morango pera abacate cenoura beterraba brocolis couve repolho rucula pepino pimentao abobrinha abobora mandioca inhame quiabo chuchu vagem salsinha cebolinha coentro hortela gengibre fruta verdura legume tomatinho|tomate cereja|batata doce|couve flor|maracuja|kiwi|ameixa|espinafre|agriao|milho verde|berinjela|manjericao|cheiro verde|goiaba|tangerina|mexerica|coco verde'],
+['Carnes e ovos','carne frango peixe picanha alcatra patinho acem costela linguica bacon file peito coxa sobrecoxa tilapia salmao camarao porco lombo ovo ovos bife hamburguer musculo maminha cupim|carne moida|peito de frango|contra file|pernil|figado'],
+['Frios e laticínios','leite queijo iogurte manteiga margarina requeijao presunto mussarela muçarela mortadela salame cottage ricota|creme de queijo|cream cheese|peito de peru|queijo minas|queijo ralado|danone|leite fermentado|nata|salsicha|parmesao'],
+['Padaria','pao paes bolo rosca broa torrada bisnaguinha|pao de forma|pao de sal|pao frances|pao de hamburguer|pao de queijo'],
+['Mercearia','arroz feijao macarrao oleo azeite sal acucar farinha cafe molho milho ervilha atum sardinha biscoito bolacha chocolate aveia granola fuba tapioca polvilho fermento vinagre maionese ketchup mostarda tempero oregano pimenta extrato gelatina mel geleia castanha amendoim cereal adocante pipoca lentilha achocolatado nescau salgadinho miojo whey bombom bala azeitona|leite condensado|creme de leite|leite de coco|leite em po|molho de tomate|extrato de tomate|batata palha|pasta de amendoim|caldo de galinha|caldo de carne|grao de bico|tempero de alho|molho de alho|doce de leite|palmito|coco ralado|barra de cereal|farinha de rosca'],
+['Bebidas','agua refrigerante coca suco cerveja vinho cha guarana energetico vodka gin whisky cachaca|agua com gas|agua de coco|agua tonica|suco de laranja|suco de uva|monster|gatorade|isotonico'],
+['Congelados','sorvete pizza lasanha nugget acai gelo congelado congelada|batata congelada|hamburguer congelado|polpa de fruta|polpa'],
+['Limpeza','detergente sabao amaciante desinfetante alvejante esponja bombril vassoura rodo alcool limpador lustra veja multiuso candida cloro|agua sanitaria|saco de lixo|pano de chao|papel toalha|sabao em po|pano de prato|tira manchas|limpa vidro|pastilha sanitaria|guardanapo|lava loucas|lava roupas|inseticida'],
+['Higiene e beleza','shampoo condicionador sabonete desodorante absorvente cotonete hidratante perfume fralda|papel higienico|pasta de dente|creme dental|escova de dente|fio dental|enxaguante|lenco umedecido|aparelho de barbear|algodao|protetor solar|creme de cabelo|gilete'],
+['Farmácia','remedio dipirona ibuprofeno paracetamol vitamina curativo termometro soro dorflex|band aid|melatonina|antialergico'],
+['Pet','racao petisco areia coleira antipulgas|racao do cachorro|tapete higienico|osso'],
+['Casa e outros','lampada pilha vela fosforo isqueiro aluminio|papel aluminio|papel filme|filtro de cafe|papel manteiga|bateria|carvao']];
+const OUT='Casa e outros',KEYS=[];
+for(const [s,t] of SEC){const p=t.split('|');for(const k of [...p[0].split(' '),...p.slice(1)])KEYS.push([norm(k),s])}
+const guess=n=>{const w=norm(n);let b='',r=OUT;for(const [k,s] of KEYS)if(k.length>b.length&&new RegExp('(^| )'+k+'(s|es)?( |$)').test(w)){b=k;r=s}return r};
+const U='kg|quilos?|gramas?|g|litros?|l|ml|un|unidades?|cx|caixas?|pct|pacotes?|latas?|garrafas?|d[uú]zias?|fardos?|bandejas?|potes?|rolos?|ma[cç]os?';
+const R1=new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*(?:x\\s+|('+U+')\\s+)?\\s*(?:de\\s+)?(\\D.*)$','i'),R2=new RegExp('^(.*?\\D)\\s+(?:x\\s?(\\d+)|(\\d+)\\s?x|(\\d+(?:[.,]\\d+)?)\\s?('+U+'))$','i');
+function parse(t){t=t.replace(/^\s*(?:[-*•☐☑✓✔]|\[[ xX]?\])*\s*(?:\[[ xX]?\]\s*)?/,'').trim();let q='',m;
+ if(m=t.match(R1)){q=m[1]+(m[2]?' '+m[2].toLowerCase():'');t=m[3]}else if(m=t.match(R2)){q=m[2]||m[3]||m[4]+' '+m[5].toLowerCase();t=m[1]}
+ t=t.trim().slice(0,80);return norm(t)?{name:t[0].toUpperCase()+t.slice(1),qty:q}:null}
+const split=s=>s.split(/\n|;|,(?!\d)/).map(parse).filter(Boolean);
+
+// ---------- onde os dados ficam ----------
+const LS={get:k=>{try{return localStorage.getItem('compras:'+k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('compras:'+k):localStorage.setItem('compras:'+k,v)}catch{return false}return true}};
+function local(){ // só neste aparelho
+ const rd=c=>{try{return JSON.parse(LS.get('d:'+c))||{}}catch{return {}}},subs={},fire=c=>subs[c]?.(new Map(Object.entries(rd(c))));
+ const wr=(c,f)=>{const d=rd(c);f(d);if(!LS.set('d:'+c,JSON.stringify(d)))onErr();fire(c)};
+ addEventListener('storage',e=>{for(const c in subs)if(e.key==='compras:d:'+c)fire(c)});
+ return {sub(c,cb){subs[c]=cb;fire(c)},set:(c,id,d)=>wr(c,o=>o[id]=d),merge:(c,id,p)=>wr(c,o=>o[id]={...o[id],...p}),del:(c,id)=>wr(c,o=>delete o[id]),dump:()=>({items:rd('items'),trips:rd('trips')})}}
+let FBX=null,uid='',pend={};
+async function fbInit(){if(FBX)return FBX;const f=await import('./fb.js'),app=f.initializeApp(window.FB);let db;
+ try{db=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch{db=f.getFirestore(app)}
+ return FBX={f,db,auth:f.getAuth(app)}}
+function cloud({f,db},code){ // compartilhado, com cópia no aparelho para usar sem sinal
+ const col=c=>f.collection(db,'lists',code,c),ref=(c,id)=>f.doc(db,'lists',code,c,id);
+ return {sub(c,cb){f.onSnapshot(c==='trips'?f.query(col(c),f.orderBy('at','desc'),f.limit(500)):col(c),s=>cb(new Map(s.docs.map(d=>[d.id,d.data()]))),onErr)},
+  set:(c,id,d)=>f.setDoc(ref(c,id),d).catch(onErr),merge:(c,id,p)=>f.setDoc(ref(c,id),p,{merge:true}).catch(onErr),del:(c,id)=>f.deleteDoc(ref(c,id)).catch(onErr)}}
+function onErr(e){toast(e?.code==='permission-denied'?'O banco recusou o acesso. Falta publicar as regras no Firebase.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
+
+let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,deferred=null;
+const setI=(id,d)=>{items.set(id,d);store.set('items',id,d);draw()},delI=id=>{items.delete(id);store.del('items',id);draw()};
+const patch=(id,p)=>{const o=items.get(id);if(!o)return;items.set(id,{...o,...p});store.merge('items',id,p);draw()};
+const setT=(id,d)=>{trips.set(id,d);store.set('trips',id,d);draw()},delT=id=>{trips.delete(id);store.del('trips',id);draw()};
+const mergeT=(id,p)=>{const o=trips.get(id);if(!o)return;trips.set(id,{...o,...p});store.merge('trips',id,p);draw()};
+
+const allT=()=>[...trips].filter(([,t])=>t&&t.at).map(([id,t])=>({id,...t,items:Array.isArray(t.items)?t.items:[]})).sort((a,b)=>b.at-a.at);
+let S={T:[],cut:{},L:[]};
+function calc(){const T=allT(),cut={},buys={};for(const t of T)for(const i of t.items){cut[i.id]=Math.max(cut[i.id]||0,t.cut||t.at);if(!t.gone)(buys[i.id]??=[]).push(t.at)}
+ const L=[...items].filter(([,d])=>d&&typeof d.name==='string'&&d.name).map(([id,d])=>({id,...d,qty:String(d.qty||''),st:d.st==='cart'&&(cut[id]||0)>=d.at?'off':d.st,buys:buys[id]||[]}));
+ for(const i of L){const b=i.buys;i.last=b[0]||0;if(b.length>2){i.gap=(b[0]-b[b.length-1])/(b.length-1);i.due=i.gap>864e5&&Date.now()-b[0]>=i.gap*.9}}
+ S={T:T.filter(t=>!t.gone),cut,L}}
+const clean=i=>({name:i.name,qty:i.qty||'',sec:i.sec||OUT,note:i.note||'',st:i.st,at:i.at,by:i.by||'',who:i.who||i.by||''});
+const stamp=id=>Math.max(Date.now(),(S.cut[id]||0)+1);
+const byName=n=>{const k=norm(n);return S.L.find(i=>norm(i.name)===k)};
+function put(name,qty,sec,id){ // devolve como desfazer
+ const e=(id&&S.L.find(i=>i.id===id))||byName(name);
+ if(e){if(e.st==='list'){if(qty&&qty!==e.qty){patch(e.id,{qty});return {r:'qty',u:()=>patch(e.id,{qty:e.qty})}}return {r:'dup'}}
+  const o=clean({...e});patch(e.id,{st:'list',at:stamp(e.id),by:me,who:me,qty:qty||(e.st==='cart'?e.qty:'')});return {r:'add',u:()=>patch(e.id,{st:o.st,at:o.at,qty:o.qty,by:o.by,who:o.who})}}
+ let k=norm(name).replace(/ /g,'-').slice(0,80);if(items.has(k)||S.cut[k]&&id!==k)k+='-'+Math.random().toString(36).slice(2,7);
+ setI(k,clean({name,qty,sec:sec||guess(name),st:'list',at:stamp(k),by:me}));return {r:'add',u:()=>delI(k)}}
+function putMany(a){const us=[];let add=0,dup=0,q=0;for(const i of a){calc();const x=put(i.name,i.qty,i.sec,i.id);x.r==='dup'?dup++:x.r==='qty'?q++:add++;x.u&&us.push(x.u)}
+ toast(add>1?add+' itens na lista'+(dup?' ('+dup+' já estavam)':''):add?a.length>1?'1 item novo na lista':a[0].name+' na lista':q?'Quantidade atualizada':a.length>1?'Todos já estavam na lista':a[0].name+' já está na lista',us.length&&(()=>us.reverse().forEach(f=>f())))}
+function toast(t,u){$('tt').textContent=t;undo=u||null;$('tb').hidden=!u;$('toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>$('toast').hidden=true,u?7000:4500)}
+$('tb').onclick=()=>{const u=undo;undo=null;$('toast').hidden=true;u?.()};
+function status(){const t=mode==='cloud'&&!navigator.onLine?'Sem sinal. Fica salvo no celular e sobe quando a internet voltar.':'';$('msgt').textContent=t;$('msg').hidden=!t}
+addEventListener('online',status);addEventListener('offline',status);
+
+// ---------- telas ----------
+const day=t=>{const d=new Date(t),n=new Date(),z=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),k=Math.round((z(n)-z(d))/864e5);return k<=0?'hoje':k===1?'ontem':k<14?'há '+k+' dias':k<60?'há '+Math.round(k/7)+' semanas':'há '+Math.round(k/30)+' meses'};
+const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),pl=(n,a,b)=>n+' '+(n===1?a:b);
+const qt=q=>q?`<span class="qty">${esc(/^\d+$/.test(q)?q+'×':q)}</span>`:'';
+const tick='<span class="box"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></span>';
+const who=i=>i.by&&i.by!==me?'por '+i.by:'';
+const row=i=>`<div class="row${i.st==='cart'?' on':''}"><button class="go" role="checkbox" aria-checked="${i.st==='cart'}" data-a="tick" data-id="${esc(i.id)}">${tick}<span><b>${esc(i.name)}</b><small>${esc([i.note,who(i)].filter(Boolean).join(' · '))}</small></span>${qt(i.qty)}</button><button class="more" data-a="edit" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.name)}">⋯</button></div>`;
+const plus=(id,name,on,x='')=>`<button class="plus${on?' ok':''}" data-a="back" data-id="${esc(id)}" ${x} aria-label="${on?esc(name)+' já está na lista':'Pôr '+esc(name)+' na lista'}"${on?' disabled':''}>${on?'✓':'+'}</button>`;
+const az=(a,b)=>a.name.localeCompare(b.name,'pt-BR');
+function vLista(){const L=S.L.filter(i=>i.st==='list'),C=S.L.filter(i=>i.st==='cart').sort((a,b)=>b.at-a.at),due=S.L.filter(i=>i.st==='off'&&i.due).sort((a,b)=>b.last-a.last).slice(0,5);let h='';
+ if(!L.length&&!C.length)h=S.L.length?`<div class="empty"><h2>Lista vazia</h2><p>Escreva no campo acima ou traga de volta o que vocês sempre compram.</p><button class="main" data-tab="sempre">Ver os de sempre</button></div>`:`<div class="empty"><h2>Sua lista está vazia</h2><p>Escreva o que falta no campo acima. Pode pôr vários de uma vez, separados por vírgula.</p></div>`;
+ for(const [s] of SEC){const g=L.filter(i=>(SEC.some(x=>x[0]===i.sec)?i.sec:OUT)===s).sort(az);if(g.length)h+=`<section><h3>${s}</h3>${g.map(row).join('')}</section>`}
+ if(C.length)h+=`<section><h2>No carrinho</h2>${C.map(row).join('')}</section><div class="end"><button class="main" data-a="end">Fechar compra (${C.length})</button></div>`;
+ if(due.length)h+=`<section><h2>Talvez esteja na hora</h2><p class="hint">Pelo ritmo das últimas compras.</p>${due.map(always).join('')}</section>`;
+ if(L.length)h+=`<div class="end"><button class="sec" data-a="copy">Mandar a lista por mensagem</button></div>`;return h}
+const always=i=>`<div class="row"><button class="go" data-a="edit" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${i.buys.length?pl(i.buys.length,'compra','compras')+' · última '+day(i.last):'Ainda não comprado'}</small></span></button>${plus(i.id,i.name,i.st==='list')}</div>`;
+function vSempre(){const f=norm(find),L=S.L.filter(i=>!f||norm(i.name).includes(f)).sort((a,b)=>b.buys.length-a.buys.length||b.last-a.last||az(a,b));
+ if(!S.L.length)return `<div class="empty"><h2>Nada por aqui ainda</h2><p>Tudo que entrar na lista fica guardado nesta tela, do mais comprado ao menos comprado.</p></div>`;
+ return L.length?L.slice(0,300).map(always).join(''):`<p class="hint" style="padding-top:24px">Nada com esse nome.</p>`}
+const mon=t=>{const k=new Date(t).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return k[0].toUpperCase()+k.slice(1)};
+const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'agora':m<60?'há '+m+' min':m<1440&&new Date(t).getDate()===new Date().getDate()?'há '+Math.floor(m/60)+' h':day(t)};
+function vRecent(){const R=S.L.filter(i=>i.at>1e12).sort((a,b)=>b.at-a.at).slice(0,8);if(!R.length)return '';
+ return `<section><h2>Últimas mexidas</h2><p class="hint">Marcou sem querer? Volte atrás por aqui, quando quiser.</p>${R.map(i=>{const w=i.who||i.by,raw=items.get(i.id)?.st,a=raw==='cart'?(i.st==='off'?'comprou':'marcou'):raw==='off'?'tirou da lista':'pôs na lista';
+  return `<div class="row"><span class="go"><span><b>${esc(i.name)}</b><small>${esc((w&&w!==me?w:'Você')+' '+a+' · '+ago(i.at))}</small></span></span>${i.st==='cart'?`<button class="sec" data-a="tick" data-id="${esc(i.id)}">Desmarcar</button>`:i.st==='off'?plus(i.id,i.name,false):''}</div>`}).join('')}</section>`}
+function vHist(){if(!S.T.length)return vRecent()+`<div class="empty"><h2>Nenhuma compra fechada</h2><p>Marque os itens na lista e toque em Fechar compra. Ela aparece aqui, pronta para repetir.</p></div>`;
+ let h=vRecent(),m='';const inL=new Set(S.L.filter(i=>i.st==='list').map(i=>i.id));
+ for(const t of S.T.slice(0,200)){const d=new Date(t.at),k=mon(t.at);
+  if(k!==m){m=k;const g=S.T.filter(x=>mon(x.at)===k),v=g.reduce((a,x)=>a+(+x.total||0),0);h+=`<h2>${esc(k)}</h2><p class="hint">${pl(g.length,'compra','compras')}${v?' · '+brl(v):''}</p>`}
+  h+=`<details data-t="${esc(t.id)}"${open.has(t.id)?' open':''}><summary><span><b>${esc(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</b><small>${esc([t.place,pl(t.items.length,'item','itens'),t.by&&t.by!==me?'por '+t.by:''].filter(Boolean).join(' · '))}</small></span>${+t.total?`<strong>${brl(t.total)}</strong>`:''}</summary>${t.items.map((i,n)=>`<div class="row"><span class="go"><span><b>${esc(i.name)}</b></span>${qt(i.qty)}</span>${plus(i.id,i.name,inL.has(i.id),`data-t="${esc(t.id)}" data-n="${n}"`)}</div>`).join('')}<div class="end"><button class="main" data-a="again" data-id="${esc(t.id)}">Trazer tudo de volta</button><button class="txt" data-a="delT" data-id="${esc(t.id)}">Apagar compra</button></div></details>`}
+ return h}
+function vMais(){const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ return `<section><h2>Compartilhar</h2>${mode==='cloud'?`<p class="hint">Quem abrir o link entra nesta lista e vê tudo na hora.</p><div class="end"><button class="main" data-a="inv">Convidar pelo link</button></div>`:`<p class="hint">Por enquanto a lista fica só neste celular. Falta ligar o banco na nuvem para outra pessoa ver. O que você puser aqui vai junto quando ligar.</p>`}</section>
+<section><h2>Seu nome</h2><p class="hint">Aparece para a outra pessoa nos itens que você põe.</p><input id="nome" maxlength="20" autocomplete="given-name" aria-label="Seu nome" value="${esc(me)}"></section>
+<section><h2>App no celular</h2>${inst?'<p class="hint">Já está instalado neste aparelho.</p>':deferred?'<div class="end"><button class="main" data-a="inst">Instalar o app</button></div>':`<p class="hint">${ios?'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':'No Chrome, abra o menu dos três pontinhos e toque em Instalar app ou em Adicionar à tela inicial.'}</p>`}</section>
+<section><h2>Cópia de segurança</h2><p class="hint">Um arquivo com a lista e o histórico inteiros.</p><div class="end"><button class="sec" data-a="bkp">Baixar cópia</button><button class="sec" data-a="rest">Restaurar cópia</button></div></section>
+${mode==='cloud'?`<section><h2>Outra lista</h2><p class="hint">Antes de trocar, guarde o link desta em Convidar. Sem ele não dá para voltar.</p><div class="end"><button class="sec" data-a="other">Entrar em outra lista</button><button class="txt" data-a="out">Sair da conta</button></div></section>`:''}`}
+function sug(){const w=norm(($('q').value.split(/,(?!\d)|;/).pop()||'').replace(/^\s*\d+([.,]\d+)?\s*/,''));$('sug').innerHTML=w.length<2||tab!=='lista'?'':S.L.filter(i=>i.st!=='list'&&norm(i.name).split(' ').some((_,n,a)=>a.slice(n).join(' ').startsWith(w))).sort((a,b)=>b.buys.length-a.buys.length).slice(0,4).map(i=>`<button type="button" data-a="sug" data-id="${esc(i.id)}">${esc(i.name)}</button>`).join('')}
+let lastH='';
+function draw(){calc();status();document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('title').textContent={lista:'Compras',sempre:'De sempre',historico:'Histórico',mais:'Mais'}[tab];$('add').hidden=tab!=='lista';
+ if(!gotI||!gotT)return;
+ const c=S.L.filter(i=>i.st==='cart').length,l=S.L.filter(i=>i.st==='list').length;$('count').textContent=tab==='lista'?(l?'Falta'+(l>1?'m ':' ')+l:c?'Tudo no carrinho':''):tab==='sempre'?(S.L.length?pl(S.L.length,'item','itens'):''):tab==='historico'&&S.T.length?pl(S.T.length,'compra','compras'):'';
+ let v=$('view');if(tab==='sempre'){if(!$('find')){v.innerHTML='<input id="find" type="search" aria-label="Procurar item" placeholder="Procurar item"><div id="fl"></div>';$('find').value=find;$('find').oninput=e=>{find=e.target.value;draw()};lastH=''}v=$('fl')}
+ const h=tab==='lista'?vLista():tab==='sempre'?vSempre():tab==='mais'?vMais():vHist();
+ if(h!==lastH){const a=document.activeElement,k=v.contains(a)&&a.dataset?.a?[a.dataset.a,a.dataset.id,a.dataset.t]:null;v.innerHTML=lastH=h;if(k)[...v.querySelectorAll('[data-a]')].find(b=>b.dataset.a===k[0]&&b.dataset.id===k[1]&&b.dataset.t===k[2])?.focus({preventScroll:true})}
+ sug()}
+
+// ---------- toques ----------
+function go(t){tab=t;$('view').innerHTML='';lastH='';$('main').scrollTop=0;draw()}
+const link=()=>location.origin+location.pathname+'#L='+code;
+function invite(){$('iLink').value=link();$('dInv').showModal()}
+const send=(d,ok)=>navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(d.url||d.text).then(()=>toast(ok),()=>toast('O navegador não deixou copiar'));
+$('iX').onclick=()=>$('dInv').close();$('iSend').onclick=()=>send({title:'Lista de compras',text:'Nossa lista de compras',url:link()},'Link copiado');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.tab)return go(b.dataset.tab);const a=b.dataset.a,id=b.dataset.id;if(!a||!store)return;calc();const i=S.L.find(x=>x.id===id);
+ if(a==='tick'&&i)patch(id,{st:i.st==='cart'?'list':'cart',at:stamp(id),who:me});
+ if(a==='edit'&&i)edit(i);
+ if(a==='sug'&&i){const parts=$('q').value.split(/,(?!\d)|;/),q=(parts.pop().match(/^\s*(\d+(?:[.,]\d+)?)/)||[])[1]||'';$('q').value='';putMany([...parts.map(parse).filter(Boolean),{id,name:i.name,qty:q}]);$('q').focus()}
+ if(a==='back'){const t=b.dataset.t&&S.T.find(x=>x.id===b.dataset.t);putMany([t?t.items[b.dataset.n]:{id,name:i.name,qty:''}])}
+ if(a==='again'){const t=S.T.find(x=>x.id===id);t&&putMany(t.items)}
+ if(a==='delT'&&trips.has(id)){mergeT(id,{gone:true});toast('Compra apagada',()=>mergeT(id,{gone:false}))}
+ if(a==='copy'){let s='';for(const [n] of SEC){const g=S.L.filter(x=>x.st==='list'&&x.sec===n).sort(az);if(g.length)s+=(s?'\n':'')+n+'\n'+g.map(x=>'- '+(x.qty?x.qty+' ':'')+x.name+(x.note?' ('+x.note+')':'')).join('\n')+'\n'}send({text:s.trim()},'Lista copiada')}
+ if(a==='end'){const n=S.L.filter(x=>x.st==='cart').length,l=S.L.filter(x=>x.st==='list').length;$('endT').textContent=pl(n,'item vai','itens vão')+' para o histórico.'+(l?' '+pl(l,'continua','continuam')+' na lista.':'');$('endE').textContent='';$('dEnd').showModal()}
+ if(a==='inv')invite();
+ if(a==='inst'&&deferred){deferred.prompt();deferred=null;draw()}
+ if(a==='other')gate();
+ if(a==='out'&&FBX)FBX.f.signOut(FBX.auth);
+ if(a==='rest')$('rest').click();
+ if(a==='bkp'){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'compras',at:Date.now(),items:Object.fromEntries(items),trips:Object.fromEntries(trips)})],{type:'application/json'})),l=document.createElement('a'),d=new Date();l.href=u;l.download=`compras-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+});
+$('rest').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),ok=/^[a-z0-9-]{1,90}$/;let n=0;
+  for(const [id,i] of Object.entries(d.items||{}))if(ok.test(id)&&i&&typeof i.name==='string'&&i.name&&!items.has(id)){setI(id,{...clean(i),name:i.name.slice(0,80),st:['list','cart','off'].includes(i.st)?i.st:'off',at:+i.at||1});n++}
+  for(const [id,t] of Object.entries(d.trips||{}))if(ok.test(id)&&t&&+t.at&&Array.isArray(t.items)&&!trips.has(id)){setT(id,t);n++}
+  toast(n?'Cópia restaurada. '+pl(n,'registro voltou','registros voltaram')+'.':'Nada novo nessa cópia.')}catch{toast('Esse arquivo não é uma cópia da lista.')}};
+document.addEventListener('change',e=>{if(e.target.id==='nome'){me=e.target.value.trim();LS.set('nome',me);draw()}});
+document.addEventListener('toggle',e=>{const t=e.target.dataset?.t;if(t&&e.target.tagName==='DETAILS'){e.target.open?open.add(t):open.delete(t)}},true);
+const sendQ=()=>{if(!store)return;const a=split($('q').value);$('q').value='';if(a.length)putMany(a);else sug()};
+$('add').onsubmit=e=>{e.preventDefault();sendQ()};
+$('q').oninput=()=>$('q').value.includes('\n')?sendQ():sug();
+$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendQ()}};
+$('eSec').innerHTML=SEC.map(s=>`<option>${s[0]}</option>`).join('');
+function edit(i){editing=i.id;$('eName').value=i.name;$('eQty').value=i.qty;$('eSec').value=SEC.some(x=>x[0]===i.sec)?i.sec:OUT;$('eNote').value=i.note||'';$('eOff').hidden=i.st==='off';$('dEdit').showModal()}
+$('dEdit').addEventListener('close',()=>editing=null);$('eX').onclick=()=>$('dEdit').close();$('nX').onclick=()=>$('dEnd').close();
+$('fEdit').onsubmit=e=>{e.preventDefault();const n=$('eName').value.trim(),id=editing;if(!norm(n))return;calc();const o=byName(n);if(o&&o.id!==id){$('eName').setCustomValidity('Já existe um item com esse nome');$('eName').reportValidity();return}patch(id,{name:n,qty:$('eQty').value.trim(),sec:$('eSec').value,note:$('eNote').value.trim()});$('dEdit').close()};
+$('eName').oninput=()=>$('eName').setCustomValidity('');
+$('eOff').onclick=()=>{const id=editing,o=items.get(id);$('dEdit').close();if(o){patch(id,{st:'off',at:Date.now(),who:me});toast(o.name+' saiu da lista',()=>patch(id,{st:o.st,at:o.at,who:o.who||''}))}};
+$('eDel').onclick=()=>{const id=editing,o=items.get(id);$('dEdit').close();if(o){delI(id);toast(o.name+' apagado',()=>setI(id,{...o}))}};
+const money=s=>{s=s.replace(/[R$\s]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d{1,2})?$/.test(s)?+s:NaN};
+$('fEnd').onsubmit=e=>{e.preventDefault();const v=money($('nTotal').value);if(Number.isNaN(v)){$('endE').textContent='Confira o total. Exemplo: 152,90';return}
+ calc();const C=S.L.filter(i=>i.st==='cart');$('dEnd').close();if(!C.length)return toast('O carrinho já foi fechado');const now=Date.now(),id=now.toString(36)+Math.random().toString(36).slice(2,6);
+ setT(id,{at:now,cut:Math.max(now,...C.map(i=>i.at)),place:$('nPlace').value.trim(),total:v,by:me,items:C.map(i=>({id:i.id,name:i.name,qty:i.qty,sec:i.sec||OUT}))});
+ $('nPlace').value=$('nTotal').value='';toast('Compra guardada no histórico',()=>delT(id))};
+
+// ---------- entrada ----------
+const dead=t=>{$('view').innerHTML='<div class="empty"><h2>A lista não abriu</h2><p></p></div>';$('view').querySelector('p').textContent=t;lastH=''};
+const newCode=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+function enter(c,fresh){LS.set('nome',me);LS.set('code',c);if(FBX&&uid)FBX.f.setDoc(FBX.f.doc(FBX.db,'users',uid),{code:c}).catch(()=>{});if(store)return location.reload();code=c;$('gate').hidden=true;connect(fresh)}
+function gate(inv,keep){$('gate').hidden=false;$('gName').value=me;$('gErr').textContent='';$('gLink').value='';$('gLogin').hidden=true;$('gNameL').hidden=false;
+ $('gMsg').textContent=inv?'Este link é de outra lista. Entrar nela troca a lista deste celular.':'Crie a lista de vocês ou entre com o link que recebeu.';
+ $('gNew').hidden=$('gJoinBox').hidden=!!inv;$('gGo').hidden=!inv;$('gKeep').hidden=!keep;$('gBack').hidden=!store;
+ const go=(c,fresh)=>{me=$('gName').value.trim();enter(c,fresh)};
+ $('gGo').onclick=()=>go(inv);$('gKeep').onclick=()=>go(keep);$('gNew').onclick=()=>go(newCode(),true);$('gBack').onclick=()=>$('gate').hidden=true;
+ $('gJoin').onclick=()=>{const m=$('gLink').value.match(/(?:L=|^\s*)([A-Za-z0-9]{20,})\s*$/);m?go(m[1]):$('gErr').textContent='Esse link não parece ser de uma lista. Confira se copiou inteiro.'}}
+function login(){$('gate').hidden=false;for(const k of ['gNameL','gNew','gGo','gKeep','gJoinBox','gBack'])$(k).hidden=true;$('gLogin').hidden=false;
+ $('gMsg').textContent=pend.h?'Você recebeu o convite de uma lista de compras. Entre com sua conta do Google para abrir.':'Entre com sua conta do Google para abrir a lista.';
+ $('gLogin').onclick=()=>{$('gMsg').textContent='Abrindo o Google…';FBX.f.signInWithPopup(FBX.auth,new FBX.f.GoogleAuthProvider()).catch(e=>{$('gMsg').textContent=e?.code==='auth/unauthorized-domain'?'Falta autorizar este endereço no Firebase.':'Não deu para entrar. Toque de novo.'})}}
+async function logged(u){if(store||uid)return;uid=u.uid;if(!me){me=(u.displayName||'').trim().split(' ')[0].slice(0,20);LS.set('nome',me)}$('gate').hidden=true;
+ const {h,saved}=pend;
+ if(h&&saved&&h!==saved)return gate(h,saved);
+ if(h)return enter(h);
+ if(saved){code=saved;return connect()}
+ let c;try{c=(await FBX.f.getDoc(FBX.f.doc(FBX.db,'users',uid))).data()?.code}catch{} // a lista da conta, em celular novo
+ if(c)return enter(c);
+ gate()}
+function boot(){store.sub('items',m=>{items=m;gotI=1;draw()});store.sub('trips',m=>{trips=m;gotT=1;draw()})}
+async function connect(fresh){const slow=setTimeout(()=>{if(!gotI||!gotT)dead('Sem conexão. Abra uma vez com internet para baixar a lista neste celular.')},12000);
+ store=cloud(FBX,code);
+ if(fresh){const o=local().dump();for(const [id,d] of Object.entries(o.items))store.set('items',id,d);for(const [id,d] of Object.entries(o.trips))store.set('trips',id,d)}
+ boot();if(fresh)invite()}
+async function start(){const h=(location.hash.match(/L=([A-Za-z0-9]{20,})/)||[])[1],saved=LS.get('code');
+ if(h)history.replaceState(null,'',location.pathname);
+ draw();
+ if(!window.FB){mode='local';store=local();return boot()}
+ mode='cloud';pend={h,saved};
+ try{await fbInit()}catch{return dead('Não consegui carregar o app. Confira a internet e abra de novo.')}
+ FBX.f.onAuthStateChanged(FBX.auth,u=>u?logged(u):store?location.reload():login())}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;draw()});addEventListener('appinstalled',()=>{deferred=null;draw()});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+}
+</script>
+</body>
+</html>

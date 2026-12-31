@@ -1,0 +1,70 @@
+# Compras: resumo do projeto
+
+App de lista de compras para o Rodrigo e a Mariana usarem juntos, no lugar do Google Keep.
+Atualizado em 30/12/2026.
+
+## O que o app faz
+
+- Funciona como app no celular (PWA): ícone na tela inicial, abre em tela cheia.
+- Entrada com conta do Google.
+- Lista compartilhada: o que um marca aparece para o outro na hora.
+- Funciona sem sinal: guarda no celular e sobe quando a internet volta.
+- Itens separados por corredor automaticamente (hortifruti, carnes, limpeza etc.).
+- Vários itens de uma vez, separados por vírgula ou linha. Entende quantidade ("2 leite", "frango 1,5 kg").
+- Não duplica item. Se já está na lista, só atualiza a quantidade.
+- Carrinho: marcou, vai para "No carrinho", com o mais recente no topo.
+- Fechar compra: guarda no histórico, com local e total opcionais.
+- Histórico por mês, com total gasto. Traz de volta a compra inteira ou um item.
+- Últimas mexidas: as 8 últimas ações, com quem fez e quando. Botão Desmarcar para clique errado.
+- De sempre: todos os itens já usados, do mais comprado ao menos comprado, com busca.
+- Talvez esteja na hora: depois de 3 compras do mesmo item, sugere quando ele deve estar acabando.
+- Convite por link, mandar a lista por mensagem, cópia de segurança (baixar e restaurar).
+- Desfazer em quase tudo.
+- Modo claro e escuro, acompanhando o celular.
+
+## Como está montado
+
+- Sem framework. Um `index.html` com HTML, CSS e JavaScript.
+- Firebase: Firestore (banco) e Authentication (login com Google), plano grátis Spark.
+- Hospedagem: GitHub Pages, em repositório público.
+- `sw.js` guarda os arquivos para abrir sem internet.
+- Visual: verde-escuro `#103c2f`, verde-limão `#d6ee86`, fundo `#fbfaf7`. Títulos em Fraunces, texto em Figtree.
+
+## Custo
+
+R$ 0, sem cartão cadastrado. Limites conferidos na documentação em 30/12/2026:
+
+- Firestore grátis: 20 mil gravações e 50 mil leituras por dia.
+- Login grátis: até 3.000 usuários ativos por dia.
+- GitHub Pages: grátis em repositório público.
+
+Não confirmado: o que acontece quando a cota do Firestore acaba no dia. O app mostra um aviso nesse caso.
+
+## Decisões tomadas
+
+- App web instalável, e não app de loja: grátis e sem aprovação.
+- Login com Google, a pedido do Rodrigo.
+- A lista é identificada por um código longo e aleatório que vai no link de convite. Só entra quem está logado e tem o link.
+- Cada conta guarda qual é a sua lista, para reabrir em celular novo.
+- Nada de ligação com o Google Keep.
+
+## Situação
+
+Pronto e testado:
+- O app, com 42 checagens automáticas passando (fluxos da lista, convite, sem internet, telas de 320 e 360 px).
+- Protótipo visual dentro do Claude ("Compras protótipo").
+
+Falta (depende do Rodrigo):
+1. Criar o repositório público `compras` no GitHub.
+2. Criar o projeto no Firebase e colar o `firebaseConfig` no `config.js`. Passo a passo no `README.md`.
+3. Ligar o GitHub Pages.
+
+Falta testar depois disso:
+- Login com Google de verdade.
+- Sincronia real entre dois celulares.
+- As regras de segurança no servidor.
+- Instalação no celular.
+
+## Endereço previsto
+
+https://rodrigossalvares-pixel.github.io/compras/

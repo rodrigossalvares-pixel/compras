@@ -1,0 +1,51 @@
+# Instruções para o Claude Code
+
+Leia `RESUMO.md` antes de começar. Responda em português, com frases curtas e sem travessão.
+
+## Estrutura
+
+- `index.html`: tudo do app. Os blocos do script estão marcados com comentários `// ----------`.
+- `config.js`: `window.FB`. Com `null`, o app roda em modo local (localStorage), sem login.
+- `fb.js`: Firebase 13.5.1 empacotado. Gerado por `build/`. Não editar à mão.
+- `sw.js`: cache para uso offline. Ao mudar qualquer arquivo publicado, subir a versão em `const V`.
+- `firestore.rules`: regras do Firestore. Mudou aqui, precisa publicar no console do Firebase.
+
+## Dados
+
+Firestore, por lista (`code` = código do convite, 24 caracteres):
+
+- `lists/{code}/items/{id}`: `name`, `qty`, `sec` (corredor), `note`, `st` (`list`, `cart` ou `off`), `at` (horário da última mudança), `by` (quem pôs), `who` (quem mexeu por último).
+- `lists/{code}/trips/{id}`: `at`, `cut`, `place`, `total`, `by`, `items` (lista de `{id, name, qty, sec}`), `gone` (compra apagada, fica guardada para desfazer).
+- `users/{uid}`: `code` da lista da pessoa.
+
+Modo local: as mesmas estruturas em `localStorage`, chaves `compras:d:items` e `compras:d:trips`. Também `compras:nome` e `compras:code`.
+
+O `id` do item é o nome normalizado (`pao-de-forma`). Um item no carrinho passa a `off` quando uma compra fechada tem `cut` maior ou igual ao `at` dele.
+
+## Regras de trabalho
+
+- Manter um arquivo só (`index.html`) e sem framework, a não ser que o Rodrigo peça.
+- Manter o visual: cores e fontes do `RESUMO.md`.
+- Qualquer texto vindo do banco entra com `esc()` ou `textContent`. Nunca HTML cru.
+- Manter compatível com dados já gravados: não renomear campos nem ids.
+- Não pôr chave, senha ou token em arquivo. O `firebaseConfig` não é segredo e pode ir no `config.js`.
+- Tudo grátis: não usar nada do Firebase que exija plano Blaze.
+- Antes de dizer que está pronto, testar no navegador com servidor local, em largura de celular (360 px), e conferir o pedido item por item.
+
+## Testar
+
+Servidor local, na pasta do projeto:
+
+```
+npx serve .
+```
+
+O service worker só registra em `https` ou `localhost`. Para ver mudanças, recarregue com o cache limpo ou suba a versão no `sw.js`.
+
+## Atualizar o Firebase empacotado
+
+```
+cd build
+npm install
+npm run build
+```

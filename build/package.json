@@ -1,0 +1,12 @@
+{
+  "name": "compras-build",
+  "private": true,
+  "description": "Gera o fb.js (Firebase empacotado). Só precisa rodar se for atualizar o Firebase.",
+  "scripts": {
+    "build": "esbuild fb-entry.js --bundle --format=esm --minify --outfile=../fb.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "firebase": "13.5.1"
+  }
+}
