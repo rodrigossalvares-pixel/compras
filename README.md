@@ -1,4 +1,4 @@
-# Nossa Casa
+# Compraí
 
 Lista de compras compartilhada, com histórico. Roda como app no celular (PWA), funciona sem sinal e sincroniza pelo Firebase.
 
@@ -21,7 +21,7 @@ Resumo do projeto em `RESUMO.md`. Instruções para o Claude Code em `CLAUDE.md`
 3. Crie o Firestore (Standard edition, modo produção) e publique as regras de `firestore.rules`.
 4. Em Security > Authentication > Sign-in method, ative o Google.
 5. Em Authentication > Settings > Authorized domains, adicione `rodrigossalvares-pixel.github.io`.
-6. Registre a lista: no Firestore, crie na coleção `lists` um documento cujo ID é o código do convite (24 letras e números). Sem esse registro, ninguém entra. O link do convite é o endereço do app com `#L=` e o código no fim.
+6. Registre a lista: no Firestore, crie na coleção `lists` um documento cujo ID é o código do convite (24 letras e números). Nele, crie o campo `emails`, do tipo array, com o e-mail do Google de cada pessoa, em letras minúsculas. Quem não estiver nesse campo não entra, nem com o link. O link do convite é o endereço do app com `#L=` e o código no fim.
 7. Troque o conteúdo de `config.js` por:
 
 ```js

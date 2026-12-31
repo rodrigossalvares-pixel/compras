@@ -1,6 +1,6 @@
-# Nossa Casa: resumo do projeto
+# Compraí: resumo do projeto
 
-App de lista de compras para o Rodrigo e a Mariana usarem juntos, no lugar do Google Keep.
+App de lista de compras para casais, no lugar do Google Keep. Feito para o Rodrigo e a Mariana. Até a versão 13 o nome era Nossa Casa.
 Atualizado em 30/12/2026.
 
 ## O que o app faz
@@ -22,7 +22,7 @@ Atualizado em 30/12/2026.
 - Talvez esteja na hora: depois de 3 compras do mesmo item, sugere quando ele deve estar acabando.
 - Convite por link, mandar a lista por mensagem, cópia de segurança (baixar e restaurar).
 - Desfazer em quase tudo.
-- Sempre escuro.
+- Sempre claro, em azul.
 - Versão nova: aparece uma faixa com o botão Atualizar. Quem não tocar recebe ao fechar e abrir o app. Depois avisa "App atualizado", e o número da versão fica na aba Mais.
 
 ## Como está montado
@@ -31,8 +31,8 @@ Atualizado em 30/12/2026.
 - Firebase: Firestore (banco) e Authentication (login com Google), plano grátis Spark.
 - Hospedagem: GitHub Pages, em repositório público.
 - `sw.js` guarda os arquivos para abrir sem internet.
-- Visual: sempre escuro e minimalista. Fundo `#0a0c0b`, texto `#eceee9`, verde-limão `#d6ee86` só no que se toca. Títulos em Fraunces, texto em Figtree.
-- Logo: `logo.svg`, uma casinha em linha com alça de sacola. Os ícones PNG saem dela.
+- Visual: claro e minimalista. Fundo branco, texto `#0e1330`, azul `#2340f0` só no que se toca, limão `#b9f24a` só sobre o azul ou o escuro. Tudo em Onest.
+- Logo: `logo.svg`, um C que é também um carrinho de compras. Os ícones PNG saem dela.
 
 ## Custo
 
@@ -48,8 +48,9 @@ Não confirmado: o que acontece quando a cota do Firestore acaba no dia. O app m
 
 - App web instalável, e não app de loja: grátis e sem aprovação.
 - Login com Google, a pedido do Rodrigo.
-- A lista é identificada por um código longo e aleatório que vai no link de convite. Só entra quem está logado com Google e tem o link.
-- O app não cria lista nova. O banco só aceita lista registrada pelo dono (documento `lists/{código}`), então quem não tem convite não lê nem grava nada.
+- A lista é identificada por um código longo e aleatório que vai no link de convite. Só entra quem está logado com Google, tem o link e está com o e-mail liberado naquela lista.
+- O app não cria lista nova. O banco só aceita lista registrada pelo dono (documento `lists/{código}`), e o campo `emails` desse registro diz quem entra. Para liberar ou tirar alguém, mude esse campo no console do Firebase.
+- Cada casal tem a sua lista, e um não vê a do outro. Os e-mails ficam só no banco, nunca neste repositório, que é público.
 - Cada conta guarda qual é a sua lista, para reabrir em celular novo.
 - Nada de ligação com o Google Keep.
 
@@ -62,13 +63,15 @@ Pronto e testado:
 No ar desde 30/12/2026:
 - Repositório público `compras` no GitHub, com GitHub Pages ligado.
 - Projeto `compras-lista-wef0i` no Firebase, plano Spark. Firestore em São Paulo (`southamerica-east1`).
-- Regras publicadas e testadas no simulador do Google. Login com Google ligado.
+- Regras publicadas e testadas no simulador do Google (24 casos). Login com Google ligado.
 - O login só funciona no endereço publicado. `localhost` não está autorizado no Firebase.
 
 - Login com Google e gravação testados com duas contas na mesma lista.
 
 Testado nos celulares (S24 Ultra, Android) pelo Rodrigo em 30/12/2026:
 - Instalação, botão Atualizar e pôr itens na lista: funcionando e rápido.
+
+iPhone: testado no motor do Safari (WebKit), com telas de iPhone 15 e SE. Falta um iPhone de verdade, principalmente o login pelo ícone da tela de início.
 
 Falta testar:
 - Usar sem sinal no mercado, no celular de verdade.

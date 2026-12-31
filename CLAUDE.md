@@ -16,7 +16,7 @@ Firestore, por lista (`code` = código do convite, 24 caracteres):
 
 - `lists/{code}/items/{id}`: `name`, `qty`, `sec` (corredor), `note`, `st` (`list`, `cart` ou `off`), `at` (horário da última mudança), `by` (quem pôs), `who` (quem mexeu por último).
 - `lists/{code}/trips/{id}`: `at`, `cut`, `place`, `total`, `by`, `items` (lista de `{id, name, qty, sec}`), `gone` (compra apagada, fica guardada para desfazer).
-- `lists/{code}`: registro da lista. Só o dono cria, pelo console do Firebase. Sem ele, as regras recusam tudo dessa lista. Não apagar.
+- `lists/{code}`: registro da lista, com `emails` (quem pode entrar, em minúsculas). Só o dono cria e muda, pelo console do Firebase. Sem ele, as regras recusam tudo dessa lista. Não apagar.
 - `users/{uid}`: `code` da lista da pessoa.
 
 Modo local: as mesmas estruturas em `localStorage`, chaves `compras:d:items` e `compras:d:trips`. Também `compras:nome` e `compras:code`.
@@ -29,6 +29,8 @@ O `id` do item é o nome normalizado (`pao-de-forma`). Um item no carrinho passa
 - Manter o visual: cores e fontes do `RESUMO.md`.
 - Qualquer texto vindo do banco entra com `esc()` ou `textContent`. Nunca HTML cru.
 - Manter compatível com dados já gravados: não renomear campos nem ids.
+- Não pôr e-mail de usuário nem código de lista em arquivo: o repositório é público.
+- Não usar lookbehind em regex (`(?<`): trava o app em iPhone com iOS anterior ao 16.4.
 - Não pôr chave, senha ou token em arquivo. O `firebaseConfig` não é segredo e pode ir no `config.js`.
 - Tudo grátis: não usar nada do Firebase que exija plano Blaze.
 - Antes de dizer que está pronto, testar no navegador com servidor local, em largura de celular (360 px), e conferir o pedido item por item.
