@@ -1,0 +1,13 @@
+# Avisos do Compraí, na Cloudflare (plano Free). Publicar: npx wrangler deploy
+# A chave secreta VAPID_PRIVADA fica só na Cloudflare (npx wrangler secret put VAPID_PRIVADA). Nunca em arquivo.
+name = "comprai-avisos"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+PROJETO = "compras-lista-wef0i"
+ORIGEM = "https://rodrigossalvares-pixel.github.io"
+SITE = "https://rodrigossalvares-pixel.github.io/compras/"
+VAPID_PUBLICA = "BBBPzGyl1Dg2tGltgUl_s52Je_DNmao-ShHlFtgjprGIV4Sc4fUdoC4-sdHQpnDR9IESObC5ZJV0ZCCmSoRUSeM"

@@ -5,7 +5,8 @@ Leia `RESUMO.md` antes de começar. Responda em português, com frases curtas e 
 ## Estrutura
 
 - `index.html`: tudo do app. Os blocos do script estão marcados com comentários `// ----------`.
-- `config.js`: `window.FB`. Com `null`, o app roda em modo local (localStorage), sem login.
+- `config.js`: `window.FB` e `window.AVISOS`. Com `FB` em `null`, o app roda em modo local (localStorage), sem login. Sem `AVISOS`, a parte de avisos some.
+- `avisos/`: worker da Cloudflare que manda as notificações. A chave secreta `VAPID_PRIVADA` fica só na Cloudflare. Se ela mudar, a pública muda no `wrangler.toml` e no `config.js`, e cada celular se registra de novo sozinho.
 - `fb.js`: Firebase 13.5.1 empacotado. Gerado por `build/`. Não editar à mão.
 - `sw.js`: cache para uso offline. Ao mudar qualquer arquivo publicado, subir a versão em `const V`.
 - `firestore.rules`: regras do Firestore. Mudou aqui, precisa publicar no console do Firebase.
@@ -17,6 +18,7 @@ Firestore, por lista (`code` = código do convite, 24 caracteres):
 - `lists/{code}/items/{id}`: `name`, `qty`, `sec` (corredor), `note`, `st` (`list`, `cart` ou `off`), `at` (horário da última mudança), `by` (quem pôs), `who` (quem mexeu por último).
 - `lists/{code}/trips/{id}`: `at`, `cut`, `place`, `total`, `by`, `items` (lista de `{id, name, qty, sec}`), `gone` (compra apagada, fica guardada para desfazer).
 - `lists/{code}`: registro da lista, com `emails` (quem pode entrar, em minúsculas). Só o dono cria e muda, pelo console do Firebase. Sem ele, as regras recusam tudo dessa lista. Não apagar.
+- `lists/{code}/push/{aparelho}`: celulares que recebem aviso: `sub` (assinatura do navegador), `uid`, `by`, `at`. Ao tirar alguém do campo `emails`, apagar também os registros dessa pessoa aqui.
 - `users/{uid}`: `code` da lista da pessoa.
 
 Modo local: as mesmas estruturas em `localStorage`, chaves `compras:d:items` e `compras:d:trips`. Também `compras:nome` e `compras:code`.

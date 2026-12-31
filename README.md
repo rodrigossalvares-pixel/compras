@@ -12,6 +12,7 @@ Resumo do projeto em `RESUMO.md`. Instruções para o Claude Code em `CLAUDE.md`
 - `sw.js`: deixa o app abrir sem internet.
 - `manifest.webmanifest` e os ícones: nome e ícone na tela inicial. O desenho original é o `logo.svg`.
 - `firestore.rules`: regras de segurança do banco. Cole no Firebase, em Firestore, aba Rules.
+- `avisos/`: o servidorzinho que manda as notificações, na Cloudflare. Para publicar de novo: `npx wrangler login` e `npx wrangler deploy`, dentro da pasta.
 - `build/`: só para gerar o `fb.js` de novo (`npm install` e `npm run build` dentro dela).
 
 ## Ligar o Firebase

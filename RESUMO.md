@@ -22,6 +22,7 @@ Atualizado em 30/12/2026.
 - Talvez esteja na hora: depois de 3 compras do mesmo item, sugere quando ele deve estar acabando.
 - Convite por link, mandar a lista por mensagem, cópia de segurança (baixar e restaurar).
 - Desfazer em quase tudo.
+- Avisos: quem liga na aba Mais recebe notificação quando a outra pessoa põe item, mesmo com o app fechado. Vários itens seguidos viram um aviso só (espera 20 segundos, ou manda ao sair do app). Item desfeito não avisa.
 - Sempre claro, em azul.
 - Versão nova: aparece uma faixa com o botão Atualizar. Quem não tocar recebe ao fechar e abrir o app. Depois avisa "App atualizado", e o número da versão fica na aba Mais.
 
@@ -30,6 +31,7 @@ Atualizado em 30/12/2026.
 - Sem framework. Um `index.html` com HTML, CSS e JavaScript.
 - Firebase: Firestore (banco) e Authentication (login com Google), plano grátis Spark.
 - Hospedagem: GitHub Pages, em repositório público.
+- Avisos: `avisos/worker.js`, na Cloudflare (plano Free), em `https://comprai-avisos.comprai.workers.dev`. Não guarda nada. Lê os celulares da lista com o login de quem pôs o item, então valem as regras do Firestore.
 - `sw.js` guarda os arquivos para abrir sem internet.
 - Visual: claro e minimalista. Fundo branco, texto `#0e1330`, azul `#2340f0` só no que se toca, limão `#b9f24a` só sobre o azul ou o escuro. Tudo em Onest.
 - Logo: `logo.svg`, um C que é também um carrinho de compras. Os ícones PNG saem dela.
@@ -41,6 +43,7 @@ R$ 0, sem cartão cadastrado. Limites conferidos na documentação em 30/12/2026
 - Firestore grátis: 20 mil gravações e 50 mil leituras por dia.
 - Login grátis: até 3.000 usuários ativos por dia.
 - GitHub Pages: grátis em repositório público.
+- Cloudflare Workers grátis: 100 mil avisos por dia. Passou disso, os avisos param até as 21h e a lista segue normal.
 
 Não confirmado: o que acontece quando a cota do Firestore acaba no dia. O app mostra um aviso nesse caso.
 

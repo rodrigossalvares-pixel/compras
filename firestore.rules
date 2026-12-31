@@ -16,6 +16,13 @@ service cloud.firestore {
     match /lists/{list}/{col}/{id} {
       allow read, write: if google() && (col == 'items' || col == 'trips') && convidado(list);
     }
+    // Celulares que recebem aviso daquela lista. Quem é da lista vê e apaga (celular que saiu); registra só na própria conta.
+    match /lists/{list}/push/{id} {
+      allow read, delete: if google() && convidado(list);
+      allow create, update: if google() && convidado(list) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['sub', 'uid', 'by', 'at'])
+        && request.resource.data.sub is string && request.resource.data.sub.size() < 2000;
+    }
     // Cada conta guarda só qual é a sua lista.
     match /users/{uid} {
       allow read, delete: if google() && request.auth.uid == uid;

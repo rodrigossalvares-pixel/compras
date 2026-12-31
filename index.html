@@ -202,9 +202,9 @@ const byName=n=>{const k=norm(n);return S.L.find(i=>norm(i.name)===k)};
 function put(name,qty,sec,id,note){ // devolve como desfazer
  const e=(id&&S.L.find(i=>i.id===id))||byName(name);
  if(e){if(e.st==='list'){if(qty&&qty!==e.qty){patch(e.id,{qty});return {r:'qty',u:()=>patch(e.id,{qty:e.qty})}}return {r:'dup'}}
-  const o=clean({...e});patch(e.id,{st:'list',at:stamp(e.id),by:me,who:me,qty:qty||(e.st==='cart'?e.qty:'')});return {r:'add',u:()=>patch(e.id,{st:o.st,at:o.at,qty:o.qty,by:o.by,who:o.who})}}
+  const o=clean({...e});patch(e.id,{st:'list',at:stamp(e.id),by:me,who:me,qty:qty||(e.st==='cart'?e.qty:'')});avPoe(e.id);return {r:'add',u:()=>patch(e.id,{st:o.st,at:o.at,qty:o.qty,by:o.by,who:o.who})}}
  let k=norm(name).replace(/ /g,'-').slice(0,80);if(items.has(k)||S.cut[k]&&id!==k)k+='-'+Math.random().toString(36).slice(2,7);
- setI(k,clean({name,qty,sec:sec||guess(name),note,st:'list',at:stamp(k),by:me}));return {r:'add',u:()=>delI(k)}}
+ setI(k,clean({name,qty,sec:sec||guess(name),note,st:'list',at:stamp(k),by:me}));avPoe(k);return {r:'add',u:()=>delI(k)}}
 function putMany(a){const us=[];let add=0,dup=0,q=0;for(const i of a){calc();const x=put(i.name,i.qty,i.sec,i.id);x.r==='dup'?dup++:x.r==='qty'?q++:add++;x.u&&us.push(x.u)}
  toast(add>1?add+' itens na lista'+(dup?' ('+dup+' já estavam)':''):add?a.length>1?'1 item novo na lista':a[0].name+' na lista':q?'Quantidade atualizada':a.length>1?'Todos já estavam na lista':a[0].name+' já está na lista',us.length&&(()=>us.reverse().forEach(f=>f())))}
 function putOne(n){ // item vindo do cadastro completo
@@ -250,7 +250,7 @@ function vHist(){if(!S.T.length)return vRecent()+`<div class="empty"><h2>Nenhuma
   h+=`<details data-t="${esc(t.id)}"${open.has(t.id)?' open':''}><summary><span><b>${esc(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</b><small>${esc([t.place,pl(t.items.length,'item','itens'),t.by&&t.by!==me?'por '+t.by:''].filter(Boolean).join(' · '))}</small></span>${+t.total?`<strong>${brl(t.total)}</strong>`:''}</summary>${t.items.map((i,n)=>`<div class="row"><span class="go"><span><b>${esc(i.name)}</b></span>${qt(i.qty)}</span>${plus(i.id,i.name,inL.has(i.id),`data-t="${esc(t.id)}" data-n="${n}"`)}</div>`).join('')}<div class="end"><button class="main" data-a="again" data-id="${esc(t.id)}">Trazer tudo de volta</button><button class="txt" data-a="delT" data-id="${esc(t.id)}">Apagar compra</button></div></details>`}
  return h}
 function vMais(){const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- return `<section><h2>Compartilhar</h2>${mode==='cloud'?`<p class="hint">Só entra quem tem este link e o e-mail do Google liberado.</p><div class="end"><button class="main" data-a="inv">Convidar pelo link</button></div>`:`<p class="hint">Por enquanto a lista fica só neste celular. Falta ligar o banco na nuvem para outra pessoa ver. O que você puser aqui vai junto quando ligar.</p>`}</section>
+ return `<section><h2>Compartilhar</h2>${mode==='cloud'?`<p class="hint">Só entra quem tem este link e o e-mail do Google liberado.</p><div class="end"><button class="main" data-a="inv">Convidar pelo link</button></div>`:`<p class="hint">Por enquanto a lista fica só neste celular. Falta ligar o banco na nuvem para outra pessoa ver. O que você puser aqui vai junto quando ligar.</p>`}</section>${vAv(ios,inst)}
 <section><h2>Seu nome</h2><p class="hint">Aparece para a outra pessoa nos itens que você põe.</p><input id="nome" maxlength="20" autocomplete="given-name" aria-label="Seu nome" value="${esc(me)}"></section>
 <section><h2>App no celular</h2>${inst?'<p class="hint">Já está instalado neste aparelho.</p>':deferred?'<div class="end"><button class="main" data-a="inst">Instalar o app</button></div>':`<p class="hint">${ios?'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':'No Chrome, abra o menu dos três pontinhos e toque em Instalar app ou em Adicionar à tela inicial.'}</p>`}${ver?`<p class="hint">Versão ${ver}</p>`:''}</section>
 <section><h2>Cópia de segurança</h2><p class="hint">Um arquivo com a lista e o histórico inteiros.</p><div class="end"><button class="sec" data-a="bkp">Baixar cópia</button><button class="sec" data-a="rest">Restaurar cópia</button></div></section>
@@ -286,7 +286,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(a==='inv')invite();
  if(a==='inst'&&deferred){deferred.prompt();deferred=null;draw()}
  if(a==='other')gate();
- if(a==='out'&&FBX)FBX.f.signOut(FBX.auth);
+ if(a==='avOn')avLiga();if(a==='avOff')avDesliga();
+ if(a==='out'&&FBX)avDesliga(1).finally(()=>FBX.f.signOut(FBX.auth));
  if(a==='rest')$('rest').click();
  if(a==='bkp'){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'compras',at:Date.now(),items:Object.fromEntries(items),trips:Object.fromEntries(trips)})],{type:'application/json'})),l=document.createElement('a'),d=new Date();l.href=u;l.download=`compras-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 });
@@ -327,6 +328,30 @@ $('fEnd').onsubmit=e=>{e.preventDefault();const v=money($('nTotal').value);if(Nu
  setT(id,{at:now,cut:Math.max(now,...C.map(i=>i.at)),place:$('nPlace').value.trim(),total:v,by:me,items:C.map(i=>({id:i.id,name:i.name,qty:i.qty,sec:i.sec||OUT}))});
  $('nPlace').value=$('nTotal').value='';toast('Compra guardada no histórico',()=>delT(id))};
 
+// ---------- avisos ----------
+// Quem põe item avisa os outros celulares da lista. Quem envia é o avisos/worker.js, na Cloudflare.
+let avReg=null,avOn=LS.get('avisos')==='1',avBusy=false,avNew=new Set(),avT,avTok='';
+const avTem=()=>mode==='cloud'&&!!window.AVISOS,avPode=()=>avReg&&'PushManager' in window&&'Notification' in window;
+const avId=()=>{let d=LS.get('aparelho');if(!d){d=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');LS.set('aparelho',d)}return d};
+const avRef=c=>FBX.f.doc(FBX.db,'lists',c,'push',avId()),prazo=(p,ms=10000)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('demorou')),ms))]);
+function vAv(ios,inst){if(!avTem())return '';const no=avPode()&&Notification.permission==='denied';
+ return `\n<section><h2>Avisos</h2><p class="hint">${!avPode()?(ios&&!inst?'No iPhone, os avisos só funcionam com o app na Tela de Início. Ponha lá, abra pelo ícone e ligue aqui.':'Este navegador não recebe avisos. No Android, use o Chrome.'):no?'Os avisos estão bloqueados neste celular. Libere as notificações do Compraí nas configurações do celular e volte aqui.':avOn?'Ligados neste celular. Chega uma notificação quando a outra pessoa põe item na lista.':'Receba uma notificação quando a outra pessoa puser item na lista, mesmo com o app fechado.'}</p>${!avPode()||no?'':`<div class="end">${avOn?'<button class="sec" data-a="avOff">Desligar avisos</button>':`<button class="main" data-a="avOn"${avBusy?' disabled':''}>${avBusy?'Ligando…':'Ligar avisos'}</button>`}</div>`}</section>`}
+async function avAssina(){const k=Uint8Array.from(atob(AVISOS.chave.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),o={userVisibleOnly:true,applicationServerKey:k},pm=avReg.pushManager;let u;
+ try{u=await pm.subscribe(o)}catch(e){const v=await pm.getSubscription();if(!v)throw e;await v.unsubscribe();u=await pm.subscribe(o)} // assinatura antiga, com outra chave
+ const m=code+' '+u.endpoint;if(LS.get('avisosEm')!==m){await prazo(FBX.f.setDoc(avRef(code),{sub:JSON.stringify(u),uid,by:me,at:Date.now()}));LS.set('avisosEm',m)}}
+async function avLiga(){if(avBusy||!avPode())return;avBusy=true;draw();try{if(await Notification.requestPermission()!=='granted')return toast('Sem a permissão do celular, os avisos não chegam');
+  LS.set('avisosEm',null);await prazo(avAssina(),25000);avOn=true;LS.set('avisos','1');toast('Avisos ligados neste celular')}catch{toast('Não consegui ligar os avisos. Confira a internet e tente de novo.')}finally{avBusy=false;draw()}}
+async function avDesliga(quieto){if(!avOn)return;avOn=false;LS.set('avisos',null);LS.set('avisosEm',null);draw();try{(await avReg?.pushManager.getSubscription())?.unsubscribe();await prazo(FBX.f.deleteDoc(avRef(code)),5000)}catch{}if(!quieto)toast('Avisos desligados neste celular')}
+async function avConfere(){if(!avOn||!avPode()||!store||!uid)return;if(Notification.permission!=='granted'){avOn=false;LS.set('avisos',null);LS.set('avisosEm',null);return draw()}
+ const velha=(LS.get('avisosEm')||'').split(' ')[0];if(velha&&velha!==code)FBX.f.deleteDoc(avRef(velha)).catch(()=>{}); // trocou de lista: para de receber a antiga
+ avAssina().catch(()=>{})}
+const avLogin=()=>FBX?.auth?.currentUser?.getIdToken?.().then(k=>avTok=k).catch(()=>{});
+function avPoe(id){if(!avTem())return;avNew.add(id);avLogin();clearTimeout(avT);avT=setTimeout(avManda,20000)} // espera 20 s sem item novo e manda um aviso só
+function avManda(){clearTimeout(avT);if(!avNew.size||!avTok||!navigator.onLine)return;const ids=[...avNew],n=ids.map(i=>items.get(i)).filter(i=>i?.st==='list').map(i=>i.name);avNew.clear();if(!n.length)return; // desfez? não avisa
+ const d={token:avTok,lista:code,aparelho:avId(),por:me,itens:n.slice(0,60).map(x=>x.slice(0,40))},w=avReg?.active;
+ if(w)w.postMessage({avisa:AVISOS.url,d});else fetch(AVISOS.url,{method:'POST',keepalive:true,headers:{'content-type':'text/plain'},body:JSON.stringify(d)}).catch(()=>{})} // sai pelo sw.js, que continua vivo com o app fechado
+document.addEventListener('visibilitychange',()=>{if(document.hidden)avManda()});addEventListener('pagehide',avManda);addEventListener('online',()=>setTimeout(()=>avNew.size&&(avLogin(),setTimeout(avManda,2000)),1500));
+
 // ---------- entrada ----------
 const dead=t=>{off=t;draw()};
 function enter(c){LS.set('convite',null);LS.set('nome',me);LS.set('code',c);if(FBX&&uid)FBX.f.setDoc(FBX.f.doc(FBX.db,'users',uid),{code:c}).catch(()=>{});if(store)return location.reload();code=c;$('gate').hidden=true;connect()}
@@ -350,7 +375,7 @@ async function logged(u){if(store||uid)return;uid=u.uid;if(!me){me=(u.displayNam
 function boot(){store.sub('items',m=>{items=m;gotI=1;draw();flush()});store.sub('trips',m=>{trips=m;gotT=1;draw();flush()})}
 async function connect(){const slow=setTimeout(()=>{if(!gotI||!gotT)dead('Sem conexão. Abra uma vez com internet para baixar a lista neste celular.')},12000);
  store=cloud(FBX,code);
- boot()}
+ boot();avConfere()}
 async function start(){const n=(location.hash.match(/L=([A-Za-z0-9]{20,})/)||[])[1],saved=LS.get('code');
  if(n){LS.set('convite',n);history.replaceState(null,'',location.pathname)}
  const h=LS.get('convite');
@@ -365,6 +390,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;draw()}
 // ---------- versão nova ----------
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const sw=navigator.serviceWorker;let going=false;
  sw.addEventListener('controllerchange',()=>{if(going)location.reload()});
+ sw.ready.then(r=>{avReg=r;draw();avConfere()});
  sw.ready.then(()=>caches.keys()).then(k=>{ver=Math.min(...k.map(x=>+(x.match(/^compras-v(\d+)$/)||[])[1]).filter(Boolean));if(!isFinite(ver))return ver=0;const old=LS.get('versao');LS.set('versao',ver);if(old&&+old!==ver)toast('App atualizado. Versão '+ver+'.');draw()}).catch(()=>{});
  sw.register('sw.js').then(reg=>{const see=()=>{$('upd').hidden=!(reg.waiting&&sw.controller)};see();
   reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',see));
