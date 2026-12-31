@@ -40,6 +40,7 @@ h1{font-size:34px}#count{font-size:14px;font-weight:600;background:#ffffff1f;pad
 #addb{flex:none;width:52px;padding:0;background:var(--pop);color:var(--popink);font-size:28px;font-weight:400;line-height:1}
 #sug{display:flex;flex-wrap:wrap;gap:8px}#sug button{background:#ffffff24;color:var(--topink);border-radius:22px;padding:0 16px;font-weight:600;margin-top:12px}
 #msg{background:var(--soft);padding-block:10px;font-size:14px;font-weight:600;flex:none}
+#upd{background:var(--soft);flex:none}#upd .wrap{display:flex;align-items:center;gap:12px;padding-block:8px;font-size:15px;font-weight:600}#upd span{flex:1}#upd .main{flex:none;min-height:44px;font-size:15px}
 
 main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 main .wrap{padding-block:10px 110px}
@@ -86,6 +87,7 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
   <div id="sug"></div>
 </div></header>
 <div id="msg" role="status" hidden><div class="wrap" id="msgt"></div></div>
+<div id="upd" role="status" hidden><div class="wrap"><span>Tem versão nova do app.</span><button class="main" id="updb">Atualizar</button></div></div>
 <main id="main"><div class="wrap" id="view"><p class="hint" style="padding-top:28px">Abrindo a lista…</p></div></main>
 <nav aria-label="Telas"><div class="wrap"><button data-tab="lista">Lista</button><button data-tab="sempre">De sempre</button><button data-tab="historico">Histórico</button><button data-tab="mais">Mais</button></div></nav>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tb">Desfazer</button></div>
@@ -323,7 +325,13 @@ async function start(){const h=(location.hash.match(/L=([A-Za-z0-9]{20,})/)||[])
  try{await fbInit()}catch{return dead('Não consegui carregar o app. Confira a internet e abra de novo.')}
  FBX.f.onAuthStateChanged(FBX.auth,u=>u?logged(u):store?location.reload():login())}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;draw()});addEventListener('appinstalled',()=>{deferred=null;draw()});
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// ---------- versão nova ----------
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const sw=navigator.serviceWorker;let going=false;
+ sw.addEventListener('controllerchange',()=>{if(going)location.reload()});
+ sw.register('sw.js').then(reg=>{const see=()=>{$('upd').hidden=!(reg.waiting&&sw.controller)};see();
+  reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',see));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})}); // app que ficou aberto também descobre
+  $('updb').onclick=()=>{going=true;$('updb').disabled=true;$('updb').textContent='Atualizando…';reg.waiting?reg.waiting.postMessage('atualizar'):location.reload()}}).catch(()=>{})}
 start();
 }
 </script>

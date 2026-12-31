@@ -1,4 +1,4 @@
-# Compras: resumo do projeto
+# Nossa Casa: resumo do projeto
 
 App de lista de compras para o Rodrigo e a Mariana usarem juntos, no lugar do Google Keep.
 Atualizado em 30/12/2026.
@@ -21,6 +21,7 @@ Atualizado em 30/12/2026.
 - Convite por link, mandar a lista por mensagem, cópia de segurança (baixar e restaurar).
 - Desfazer em quase tudo.
 - Modo claro e escuro, acompanhando o celular.
+- Versão nova: aparece uma faixa com o botão Atualizar. Quem não tocar recebe ao fechar e abrir o app.
 
 ## Como está montado
 
@@ -54,17 +55,17 @@ Pronto e testado:
 - O app, com 42 checagens automáticas passando (fluxos da lista, convite, sem internet, telas de 320 e 360 px).
 - Protótipo visual dentro do Claude ("Compras protótipo").
 
-Falta (depende do Rodrigo):
-1. Criar o repositório público `compras` no GitHub.
-2. Criar o projeto no Firebase e colar o `firebaseConfig` no `config.js`. Passo a passo no `README.md`.
-3. Ligar o GitHub Pages.
+No ar desde 30/12/2026:
+- Repositório público `compras` no GitHub, com GitHub Pages ligado.
+- Projeto `compras-lista-wef0i` no Firebase, plano Spark. Firestore em São Paulo (`southamerica-east1`).
+- Regras publicadas e testadas no simulador do Google. Login com Google ligado.
+- O login só funciona no endereço publicado. `localhost` não está autorizado no Firebase.
 
-Falta testar depois disso:
+Falta testar:
 - Login com Google de verdade.
 - Sincronia real entre dois celulares.
-- As regras de segurança no servidor.
 - Instalação no celular.
 
-## Endereço previsto
+## Endereço
 
 https://rodrigossalvares-pixel.github.io/compras/

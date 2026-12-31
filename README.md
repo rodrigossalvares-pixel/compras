@@ -1,4 +1,4 @@
-# Compras
+# Nossa Casa
 
 Lista de compras compartilhada, com histórico. Roda como app no celular (PWA), funciona sem sinal e sincroniza pelo Firebase.
 
@@ -43,4 +43,4 @@ e abra o endereço que aparecer. Outra opção é instalar a extensão Live Serv
 2. Em Settings > Pages, escolha a branch `main` e a pasta raiz.
 3. O app fica em `https://rodrigossalvares-pixel.github.io/compras/`.
 
-Ao mudar o app, troque o `V` no começo de `sw.js` (ex.: `compras-v2`) para os celulares pegarem a versão nova.
+Ao mudar qualquer arquivo do app, suba o número do `V` no começo de `sw.js` (ex.: de `compras-v3` para `compras-v4`) e envie para o GitHub. Os celulares mostram "Tem versão nova do app" com o botão Atualizar. Sem subir o número, ninguém recebe a mudança.
