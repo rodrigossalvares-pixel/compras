@@ -10,7 +10,7 @@ Resumo do projeto em `RESUMO.md`. Instruções para o Claude Code em `CLAUDE.md`
 - `config.js`: configuração do Firebase. Enquanto `window.FB = null`, a lista fica só no aparelho.
 - `fb.js`: Firebase já empacotado. Não precisa editar.
 - `sw.js`: deixa o app abrir sem internet.
-- `manifest.webmanifest` e os ícones: nome e ícone na tela inicial.
+- `manifest.webmanifest` e os ícones: nome e ícone na tela inicial. O desenho original é o `logo.svg`.
 - `firestore.rules`: regras de segurança do banco. Cole no Firebase, em Firestore, aba Rules.
 - `build/`: só para gerar o `fb.js` de novo (`npm install` e `npm run build` dentro dela).
 
