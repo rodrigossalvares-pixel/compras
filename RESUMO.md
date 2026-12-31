@@ -20,8 +20,8 @@ Atualizado em 30/12/2026.
 - Talvez esteja na hora: depois de 3 compras do mesmo item, sugere quando ele deve estar acabando.
 - Convite por link, mandar a lista por mensagem, cópia de segurança (baixar e restaurar).
 - Desfazer em quase tudo.
-- Modo claro e escuro, acompanhando o celular.
-- Versão nova: aparece uma faixa com o botão Atualizar. Quem não tocar recebe ao fechar e abrir o app.
+- Sempre escuro.
+- Versão nova: aparece uma faixa com o botão Atualizar. Quem não tocar recebe ao fechar e abrir o app. Depois avisa "App atualizado", e o número da versão fica na aba Mais.
 
 ## Como está montado
 
@@ -29,7 +29,8 @@ Atualizado em 30/12/2026.
 - Firebase: Firestore (banco) e Authentication (login com Google), plano grátis Spark.
 - Hospedagem: GitHub Pages, em repositório público.
 - `sw.js` guarda os arquivos para abrir sem internet.
-- Visual: verde-escuro `#103c2f`, verde-limão `#d6ee86`, fundo `#fbfaf7`. Títulos em Fraunces, texto em Figtree.
+- Visual: sempre escuro e minimalista. Fundo `#0c0f0e`, texto `#eceee9`, verde-limão `#d6ee86` só no que se toca. Títulos em Fraunces, texto em Figtree.
+- Logo: `logo.svg`, uma casinha em linha com alça de sacola. Os ícones PNG saem dela.
 
 ## Custo
 
@@ -61,8 +62,9 @@ No ar desde 30/12/2026:
 - Regras publicadas e testadas no simulador do Google. Login com Google ligado.
 - O login só funciona no endereço publicado. `localhost` não está autorizado no Firebase.
 
+- Login com Google e gravação testados com duas contas na mesma lista.
+
 Falta testar:
-- Login com Google de verdade.
 - Sincronia real entre dois celulares.
 - Instalação no celular.
 

@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nossa Casa</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#103c2f" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10231c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c0f0e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nossa Casa">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?v=2">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <style>
 @font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0d1512);--ink:light-dark(#15211c,#eef0e8);--dim:light-dark(#66736c,#93a199);--line:light-dark(#e6e9e1,#212e28);--edge:light-dark(#c3cabf,#3d4d45);--top:light-dark(#103c2f,#10231c);--topink:#f4f2ea;--pop:#d6ee86;--popink:#15211c;--red:light-dark(#103c2f,#d6ee86);--onred:light-dark(#fff,#15211c);--soft:light-dark(#edf2e2,#18271f);--field:light-dark(#fff,#121d18);--bad:light-dark(#b3261e,#ff8a7d)}
+:root{color-scheme:dark;--bg:#0c0f0e;--ink:#eceee9;--dim:#909b95;--line:#1b211e;--edge:#3b4641;--pop:#d6ee86;--popink:#12180f;--red:#d6ee86;--onred:#12180f;--soft:#171d1a;--field:#151a18;--card:#121614;--bad:#ff8a7d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
@@ -32,26 +31,26 @@ input,select{width:100%;height:50px;padding:0 14px;border:1.5px solid var(--edge
 .err{color:var(--bad);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{background:var(--top);color:var(--topink);padding-block:calc(24px + env(safe-area-inset-top,0px)) 22px;border-radius:0 0 26px 26px;flex:none}
+header{padding-block:calc(22px + env(safe-area-inset-top,0px)) 14px;flex:none}
 header .t{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:34px}#count{font-size:14px;font-weight:600;background:#ffffff1f;padding:5px 12px;border-radius:20px;white-space:nowrap}#count:empty{display:none}
+h1{font-size:30px}#count{font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}#count:empty{display:none}
 #add{display:flex;gap:10px;margin-top:18px}
-#q{flex:1;height:52px;padding:14px 16px;border:0;border-radius:14px;background:light-dark(#fff,#1b2c24);color:var(--ink);line-height:24px;resize:none;overflow:hidden;white-space:nowrap}#q::placeholder{color:var(--dim)}
+#q{flex:1;height:52px;padding:14px 16px;border:0;border-radius:14px;background:var(--field);color:var(--ink);line-height:24px;resize:none;overflow:hidden;white-space:nowrap}#q::placeholder{color:var(--dim)}
 #addb{flex:none;width:52px;padding:0;background:var(--pop);color:var(--popink);font-size:28px;font-weight:400;line-height:1}
-#sug{display:flex;flex-wrap:wrap;gap:8px}#sug button{background:#ffffff24;color:var(--topink);border-radius:22px;padding:0 16px;font-weight:600;margin-top:12px}
+#sug{display:flex;flex-wrap:wrap;gap:8px}#sug button{background:var(--soft);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600;margin-top:12px}
 #msg{background:var(--soft);padding-block:10px;font-size:14px;font-weight:600;flex:none}
 #upd{background:var(--soft);flex:none}#upd .wrap{display:flex;align-items:center;gap:12px;padding-block:8px;font-size:15px;font-weight:600}#upd span{flex:1}#upd .main{flex:none;min-height:44px;font-size:15px}
 
 main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 main .wrap{padding-block:10px 110px}
-h2{font-size:24px;padding:28px 0 6px}h3{font-size:14px;font-weight:600;color:var(--dim);padding:24px 0 4px}
+h2{font-size:22px;padding:28px 0 6px}h3{font-size:13px;font-weight:500;color:var(--dim);padding:22px 0 2px}
 .row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .row .go{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:8px 0;min-height:60px}
 .row b{font-weight:500;font-size:17px;overflow-wrap:anywhere;display:block}.row small{font-size:14px;color:var(--dim);display:block;overflow-wrap:anywhere}
-.box{flex:none;width:26px;height:26px;border:2px solid var(--edge);border-radius:50%;display:grid;place-items:center}
-.box svg{width:15px;height:15px;stroke:var(--onred);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.box{flex:none;width:24px;height:24px;border:1.5px solid var(--edge);border-radius:50%;display:grid;place-items:center}
+.box svg{width:14px;height:14px;stroke:var(--onred);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
 .on .box{background:var(--red);border-color:var(--red)}.on .box svg{visibility:visible}.on b{text-decoration:line-through;color:var(--dim)}
-.qty{flex:none;margin-left:auto;background:var(--soft);border-radius:8px;padding:4px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.qty{flex:none;margin-left:auto;padding:4px 6px;font-size:15px;font-weight:500;color:var(--dim);white-space:nowrap}
 .more{flex:none;width:44px;color:var(--dim);font-size:22px;font-weight:700}
 .plus{flex:none;margin-left:10px;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--red);font-size:24px;line-height:1}
 .plus.ok{background:none;font-size:18px}
@@ -65,18 +64,18 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-wi
 details .row:last-of-type{border:0}
 #find,#nome{margin-top:16px}
 
-nav{flex:none;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{flex:none;background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:8px 10px}
 nav button{font-weight:600;font-size:13px;border-radius:12px;min-height:46px;color:var(--dim);padding:0}
-nav [aria-current=page]{background:var(--soft);color:var(--red)}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:#15211c;color:#f4f2ea;border:1px solid #3d4d45;border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:54px;z-index:5;box-shadow:0 10px 30px #0003}
+nav [aria-current=page]{color:var(--red)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--soft);color:var(--ink);border:1px solid var(--edge);border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:54px;z-index:5;box-shadow:0 10px 30px #0003}
 #toast span{flex:1;overflow-wrap:anywhere}#toast button{font-weight:600;color:var(--pop);padding:0 12px}
-dialog{border:0;border-radius:22px;padding:24px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog{border:0;border-radius:22px;padding:24px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000b}
 dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}dialog label input,dialog label select,#gate label input{margin-top:6px;font-size:16px;font-weight:400}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.btns .main{flex:1}
-#gate{position:fixed;inset:0;z-index:9;background:var(--top);color:var(--topink);overflow:auto;padding-block:calc(64px + env(safe-area-inset-top,0px)) 32px}
-#gate .wrap{max-width:440px;display:grid;gap:16px}#gate h1{font-size:46px}#gate p{opacity:.85}#gate label{margin:0}#gate input{border:0;background:#fff;color:#15211c}
-#gate .main{background:var(--pop);color:var(--popink)}#gate .sec{border-color:#ffffff66}#gate .txt{color:var(--topink)}#gErr{font-weight:600;opacity:1}
+#gate{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding-block:calc(64px + env(safe-area-inset-top,0px)) 32px}
+#gate .wrap{max-width:440px;display:grid;gap:16px}#gate h1{font-size:46px}#gate p{color:var(--dim)}#gate label{margin:0}#gate input{border:0}
+#gate .txt{color:var(--ink)}#gate #gErr{font-weight:600;color:var(--bad)}
 </style>
 
 </head>
@@ -171,7 +170,7 @@ function cloud({f,db},code){ // compartilhado, com cópia no aparelho para usar 
   set:(c,id,d)=>f.setDoc(ref(c,id),d).catch(onErr),merge:(c,id,p)=>f.setDoc(ref(c,id),p,{merge:true}).catch(onErr),del:(c,id)=>f.deleteDoc(ref(c,id)).catch(onErr)}}
 function onErr(e){toast(e?.code==='permission-denied'?'O banco recusou o acesso. Falta publicar as regras no Firebase.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
 
-let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,deferred=null;
+let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,deferred=null,ver=0;
 const setI=(id,d)=>{items.set(id,d);store.set('items',id,d);draw()},delI=id=>{items.delete(id);store.del('items',id);draw()};
 const patch=(id,p)=>{const o=items.get(id);if(!o)return;items.set(id,{...o,...p});store.merge('items',id,p);draw()};
 const setT=(id,d)=>{trips.set(id,d);store.set('trips',id,d);draw()},delT=id=>{trips.delete(id);store.del('trips',id);draw()};
@@ -232,7 +231,7 @@ function vHist(){if(!S.T.length)return vRecent()+`<div class="empty"><h2>Nenhuma
 function vMais(){const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  return `<section><h2>Compartilhar</h2>${mode==='cloud'?`<p class="hint">Quem abrir o link entra nesta lista e vê tudo na hora.</p><div class="end"><button class="main" data-a="inv">Convidar pelo link</button></div>`:`<p class="hint">Por enquanto a lista fica só neste celular. Falta ligar o banco na nuvem para outra pessoa ver. O que você puser aqui vai junto quando ligar.</p>`}</section>
 <section><h2>Seu nome</h2><p class="hint">Aparece para a outra pessoa nos itens que você põe.</p><input id="nome" maxlength="20" autocomplete="given-name" aria-label="Seu nome" value="${esc(me)}"></section>
-<section><h2>App no celular</h2>${inst?'<p class="hint">Já está instalado neste aparelho.</p>':deferred?'<div class="end"><button class="main" data-a="inst">Instalar o app</button></div>':`<p class="hint">${ios?'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':'No Chrome, abra o menu dos três pontinhos e toque em Instalar app ou em Adicionar à tela inicial.'}</p>`}</section>
+<section><h2>App no celular</h2>${inst?'<p class="hint">Já está instalado neste aparelho.</p>':deferred?'<div class="end"><button class="main" data-a="inst">Instalar o app</button></div>':`<p class="hint">${ios?'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':'No Chrome, abra o menu dos três pontinhos e toque em Instalar app ou em Adicionar à tela inicial.'}</p>`}${ver?`<p class="hint">Versão ${ver}</p>`:''}</section>
 <section><h2>Cópia de segurança</h2><p class="hint">Um arquivo com a lista e o histórico inteiros.</p><div class="end"><button class="sec" data-a="bkp">Baixar cópia</button><button class="sec" data-a="rest">Restaurar cópia</button></div></section>
 ${mode==='cloud'?`<section><h2>Outra lista</h2><p class="hint">Antes de trocar, guarde o link desta em Convidar. Sem ele não dá para voltar.</p><div class="end"><button class="sec" data-a="other">Entrar em outra lista</button><button class="txt" data-a="out">Sair da conta</button></div></section>`:''}`}
 function sug(){const w=norm(($('q').value.split(/,(?!\d)|;/).pop()||'').replace(/^\s*\d+([.,]\d+)?\s*/,''));$('sug').innerHTML=w.length<2||tab!=='lista'?'':S.L.filter(i=>i.st!=='list'&&norm(i.name).split(' ').some((_,n,a)=>a.slice(n).join(' ').startsWith(w))).sort((a,b)=>b.buys.length-a.buys.length).slice(0,4).map(i=>`<button type="button" data-a="sug" data-id="${esc(i.id)}">${esc(i.name)}</button>`).join('')}
@@ -328,6 +327,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;draw()}
 // ---------- versão nova ----------
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const sw=navigator.serviceWorker;let going=false;
  sw.addEventListener('controllerchange',()=>{if(going)location.reload()});
+ sw.ready.then(()=>caches.keys()).then(k=>{ver=Math.min(...k.map(x=>+(x.match(/^compras-v(\d+)$/)||[])[1]).filter(Boolean));if(!isFinite(ver))return ver=0;const old=LS.get('versao');LS.set('versao',ver);if(old?+old!==ver:LS.get('code'))toast('App atualizado. Versão '+ver+'.');draw()}).catch(()=>{});
  sw.register('sw.js').then(reg=>{const see=()=>{$('upd').hidden=!(reg.waiting&&sw.controller)};see();
   reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',see));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})}); // app que ficou aberto também descobre
