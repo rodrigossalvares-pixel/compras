@@ -138,7 +138,14 @@ h2:focus{outline:0}
 
 <script src="config.js"></script>
 <script>
-{
+// ---------- endereço antigo ----------
+// O app saiu do GitHub Pages em 30/12/2026. Quem abre o link antigo vai para o novo; no app já instalado, aparece como instalar de novo.
+if(/\.github\.io$/.test(location.hostname)){const $=i=>document.getElementById(i),g=k=>{try{return localStorage.getItem('compras:'+k)}catch{return null}},c=(location.hash.match(/L=([A-Za-z0-9]{20,})/)||[])[1]||g('convite')||g('code'),u='https://app-comprai.web.app/'+(/^[A-Za-z0-9]{20,}$/.test(c||'')?'#L='+c:''),nav=/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari':'Chrome';
+ if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)location.replace(u);
+ else{for(const k of ['gNameL','gKeep','gJoinBox','gBack'])$(k).hidden=true;$('gate').hidden=false;$('gLogin').textContent='Copiar o link novo';$('gGo').className='sec';$('gGo').textContent='Abrir agora';
+  $('gMsg').textContent='O app mudou de endereço. Copie o link, abra no '+nav+', entre com o Google e instale de novo. Depois apague este ícone. A lista e o histórico continuam os mesmos.';
+  $('gLogin').onclick=()=>navigator.clipboard.writeText(u).then(()=>{$('gLogin').textContent='Copiado. Cole no '+nav},()=>{$('gLogin').textContent='app-comprai.web.app'});$('gGo').onclick=()=>window.open(u,'_blank')}
+}else{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const SEC=[
@@ -348,7 +355,7 @@ async function avConfere(){if(!avOn||!avPode()||!store||!uid)return;if(Notificat
 const avLogin=()=>FBX?.auth?.currentUser?.getIdToken?.().then(k=>avTok=k).catch(()=>{});
 function avPoe(id){if(!avTem())return;avNew.add(id);avLogin();clearTimeout(avT);avT=setTimeout(avManda,20000)} // espera 20 s sem item novo e manda um aviso só
 function avManda(){clearTimeout(avT);if(!avNew.size||!avTok||!navigator.onLine)return;const ids=[...avNew],n=ids.map(i=>items.get(i)).filter(i=>i?.st==='list').map(i=>i.name);avNew.clear();if(!n.length)return; // desfez? não avisa
- const d={token:avTok,lista:code,aparelho:avId(),por:me,itens:n.slice(0,60).map(x=>x.slice(0,40))},w=avReg?.active;
+ const d={token:avTok,lista:code,aparelho:avId(),por:me.trim().split(/\s+/)[0],itens:n.slice(0,60).map(x=>x.slice(0,40))},w=avReg?.active;
  if(w)w.postMessage({avisa:AVISOS.url,d});else fetch(AVISOS.url,{method:'POST',keepalive:true,headers:{'content-type':'text/plain'},body:JSON.stringify(d)}).catch(()=>{})} // sai pelo sw.js, que continua vivo com o app fechado
 document.addEventListener('visibilitychange',()=>{if(document.hidden)avManda()});addEventListener('pagehide',avManda);addEventListener('online',()=>setTimeout(()=>avNew.size&&(avLogin(),setTimeout(avManda,2000)),1500));
 

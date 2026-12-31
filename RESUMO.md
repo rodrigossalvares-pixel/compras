@@ -64,7 +64,7 @@ Pronto e testado:
 - Protótipo visual dentro do Claude ("Compras protótipo").
 
 No ar desde 30/12/2026:
-- Repositório público `compras` no GitHub, com GitHub Pages ligado.
+- App no Firebase Hosting, plano grátis. Código no repositório público `compras` do GitHub.
 - Projeto `compras-lista-wef0i` no Firebase, plano Spark. Firestore em São Paulo (`southamerica-east1`).
 - Regras publicadas e testadas no simulador do Google (24 casos). Login com Google ligado.
 - O login só funciona no endereço publicado. `localhost` não está autorizado no Firebase.
@@ -82,4 +82,6 @@ Falta testar:
 
 ## Endereço
 
-https://rodrigossalvares-pixel.github.io/compras/
+https://app-comprai.web.app
+
+Mudou em 30/12/2026, para o nome do dono não aparecer nas notificações (o Android sempre mostra o endereço do app). O endereço antigo, no GitHub Pages, leva para o novo e desliga os avisos antigos.

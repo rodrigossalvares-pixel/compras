@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "site": "app-comprai",
+    "public": ".",
+    "ignore": ["firebase.json", "**/.*", "**/.*/**", "**/*.md", "**/node_modules/**", "avisos/**", "build/**", "firestore.rules", "logo.svg"],
+    "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  },
+  "firestore": { "database": "(default)", "location": "southamerica-east1", "edition": "standard", "rules": "firestore.rules" }
+}

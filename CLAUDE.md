@@ -9,6 +9,7 @@ Leia `RESUMO.md` antes de começar. Responda em português, com frases curtas e 
 - `avisos/`: worker da Cloudflare que manda as notificações. A chave secreta `VAPID_PRIVADA` fica só na Cloudflare. Se ela mudar, a pública muda no `wrangler.toml` e no `config.js`, e cada celular se registra de novo sozinho.
 - `fb.js`: Firebase 13.5.1 empacotado. Gerado por `build/`. Não editar à mão.
 - `sw.js`: cache para uso offline. Ao mudar qualquer arquivo publicado, subir a versão em `const V`.
+- `firebase.json` e `.firebaserc`: o que vai para o endereço do app, `https://app-comprai.web.app`. Arquivo novo que não for do app entra em `ignore`.
 - `firestore.rules`: regras do Firestore. Mudou aqui, precisa publicar no console do Firebase.
 
 ## Dados
@@ -46,6 +47,10 @@ npx serve .
 ```
 
 O service worker só registra em `https` ou `localhost`. Para ver mudanças, recarregue com o cache limpo ou suba a versão no `sw.js`.
+
+## Publicar
+
+`npx firebase-tools deploy --only hosting` publica o app. O `git push` guarda o código e atualiza o endereço antigo (GitHub Pages), que só leva para o novo: é o bloco `endereço antigo` do `index.html` e o `ANTIGO` do `sw.js`. Fazer os dois sempre que mudar o app.
 
 ## Atualizar o Firebase empacotado
 

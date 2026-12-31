@@ -8,6 +8,6 @@ preview_urls = false
 
 [vars]
 PROJETO = "compras-lista-wef0i"
-ORIGEM = "https://rodrigossalvares-pixel.github.io"
-SITE = "https://rodrigossalvares-pixel.github.io/compras/"
+ORIGEM = "https://app-comprai.web.app"
+SITE = "https://app-comprai.web.app/"
 VAPID_PUBLICA = "BBBPzGyl1Dg2tGltgUl_s52Je_DNmao-ShHlFtgjprGIV4Sc4fUdoC4-sdHQpnDR9IESObC5ZJV0ZCCmSoRUSeM"

@@ -21,7 +21,7 @@ Resumo do projeto em `RESUMO.md`. Instruções para o Claude Code em `CLAUDE.md`
 2. Adicione um app Web, sem Firebase Hosting, e copie o `firebaseConfig`.
 3. Crie o Firestore (Standard edition, modo produção) e publique as regras de `firestore.rules`.
 4. Em Security > Authentication > Sign-in method, ative o Google.
-5. Em Authentication > Settings > Authorized domains, adicione `rodrigossalvares-pixel.github.io`.
+5. Em Authentication > Settings > Authorized domains, adicione `app-comprai.web.app`.
 6. Registre a lista: no Firestore, crie na coleção `lists` um documento cujo ID é o código do convite (24 letras e números). Nele, crie o campo `emails`, do tipo array, com o e-mail do Google de cada pessoa, em letras minúsculas. Quem não estiver nesse campo não entra, nem com o link. O link do convite é o endereço do app com `#L=` e o código no fim.
 7. Troque o conteúdo de `config.js` por:
 
@@ -39,10 +39,15 @@ npx serve .
 
 e abra o endereço que aparecer. Outra opção é instalar a extensão Live Server no VS Code e clicar em "Go Live" no canto de baixo. Para testar o login com Google assim, confira se `localhost` está em Authorized domains no Firebase.
 
-## Publicar no GitHub Pages
+## Publicar
 
-1. Crie o repositório público `compras` no GitHub e envie esta pasta.
-2. Em Settings > Pages, escolha a branch `main` e a pasta raiz.
-3. O app fica em `https://rodrigossalvares-pixel.github.io/compras/`.
+O app fica em `https://app-comprai.web.app`, no Firebase Hosting (plano grátis). O `firebase.json` diz o que vai para lá. Na pasta do projeto:
 
-Ao mudar qualquer arquivo do app, suba o número do `V` no começo de `sw.js` (ex.: de `compras-v3` para `compras-v4`) e envie para o GitHub. Os celulares mostram "Tem versão nova do app" com o botão Atualizar. Sem subir o número, ninguém recebe a mudança.
+```
+npx firebase-tools login
+npx firebase-tools deploy --only hosting
+```
+
+O endereço antigo, no GitHub Pages, só leva as pessoas para o novo. Ele é publicado sozinho quando a branch `main` vai para o GitHub.
+
+Ao mudar qualquer arquivo do app, suba o número do `V` no começo de `sw.js` (ex.: de `compras-v3` para `compras-v4`), publique e envie para o GitHub. Os celulares mostram "Tem versão nova do app" com o botão Atualizar. Sem subir o número, ninguém recebe a mudança.
