@@ -48,7 +48,8 @@ Não confirmado: o que acontece quando a cota do Firestore acaba no dia. O app m
 
 - App web instalável, e não app de loja: grátis e sem aprovação.
 - Login com Google, a pedido do Rodrigo.
-- A lista é identificada por um código longo e aleatório que vai no link de convite. Só entra quem está logado e tem o link.
+- A lista é identificada por um código longo e aleatório que vai no link de convite. Só entra quem está logado com Google e tem o link.
+- O app não cria lista nova. O banco só aceita lista registrada pelo dono (documento `lists/{código}`), então quem não tem convite não lê nem grava nada.
 - Cada conta guarda qual é a sua lista, para reabrir em celular novo.
 - Nada de ligação com o Google Keep.
 

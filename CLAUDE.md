@@ -16,6 +16,7 @@ Firestore, por lista (`code` = código do convite, 24 caracteres):
 
 - `lists/{code}/items/{id}`: `name`, `qty`, `sec` (corredor), `note`, `st` (`list`, `cart` ou `off`), `at` (horário da última mudança), `by` (quem pôs), `who` (quem mexeu por último).
 - `lists/{code}/trips/{id}`: `at`, `cut`, `place`, `total`, `by`, `items` (lista de `{id, name, qty, sec}`), `gone` (compra apagada, fica guardada para desfazer).
+- `lists/{code}`: registro da lista. Só o dono cria, pelo console do Firebase. Sem ele, as regras recusam tudo dessa lista. Não apagar.
 - `users/{uid}`: `code` da lista da pessoa.
 
 Modo local: as mesmas estruturas em `localStorage`, chaves `compras:d:items` e `compras:d:trips`. Também `compras:nome` e `compras:code`.

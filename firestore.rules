@@ -1,13 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Lista: precisa estar logado com Google E ter o código (o link de convite).
+    // Só conta do Google.
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    // Só lista registrada pelo dono. O registro é o documento lists/{código}, que ninguém cria nem lê pelo app.
+    function registrada(list) {
+      return list.size() >= 20 && exists(/databases/$(database)/documents/lists/$(list));
+    }
+    // Lista: precisa ser conta do Google E ter o código (o link de convite) de uma lista registrada.
     match /lists/{list}/{col}/{id} {
-      allow read, write: if request.auth != null && list.size() >= 20 && (col == 'items' || col == 'trips');
+      allow read, write: if google() && (col == 'items' || col == 'trips') && registrada(list);
     }
     // Cada conta guarda só qual é a sua lista.
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if google() && request.auth.uid == uid;
+      allow create, update: if google() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code']) && request.resource.data.code is string
+        && registrada(request.resource.data.code);
     }
   }
 }

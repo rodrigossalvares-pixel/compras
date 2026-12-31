@@ -107,7 +107,6 @@ h2:focus{outline:0}
   <p id="gMsg"></p>
   <button class="main" id="gLogin">Entrar com Google</button>
   <label id="gNameL">Seu nome<input id="gName" maxlength="20" autocomplete="given-name"></label>
-  <button class="main" id="gNew">Criar nossa lista</button>
   <button class="main" id="gGo">Entrar na lista</button>
   <button class="sec" id="gKeep">Continuar na minha</button>
   <div id="gJoinBox" style="display:grid;gap:10px;margin-top:10px"><label>Recebeu um link? Cole aqui<input id="gLink" autocomplete="off" autocapitalize="none"></label><button class="sec" id="gJoin">Entrar com o link</button><p id="gErr" role="alert"></p></div>
@@ -183,7 +182,7 @@ function cloud({f,db},code){ // compartilhado, com cópia no aparelho para usar 
   if(c==='items'){if(!s.metadata.fromCache)LS.set('sinc',code);else if(!s.docs.length&&LS.get('sinc')!==code)return} // vazia só no aparelho: espera o servidor confirmar
   cb(new Map(s.docs.map(d=>[d.id,d.data()])))},onErr)},
   set:(c,id,d)=>f.setDoc(ref(c,id),d).catch(onErr),merge:(c,id,p)=>f.setDoc(ref(c,id),p,{merge:true}).catch(onErr),del:(c,id)=>f.deleteDoc(ref(c,id)).catch(onErr)}}
-function onErr(e){toast(e?.code==='permission-denied'?'O banco recusou o acesso. Falta publicar as regras no Firebase.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
+function onErr(e){if(e?.code==='permission-denied'&&(!gotI||!gotT))return dead('Este convite não vale para uma lista daqui. Confira o link ou peça outro.');toast(e?.code==='permission-denied'?'O banco recusou o acesso a esta lista.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
 
 let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,adding=null,deferred=null,ver=0,pop='',wait=false,off='';
 const setI=(id,d)=>{items.set(id,d);store.set('items',id,d);draw()},delI=id=>{items.delete(id);store.del('items',id);draw()};
@@ -261,7 +260,7 @@ let lastH='';
 function draw(){calc();status();document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  const nm=me.trim().split(/\s+/)[0];$('date').textContent=tab==='lista'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'';
  $('title').textContent={lista:nm?'Olá, '+nm:'Nossa Casa',sempre:'De sempre',historico:'Histórico',mais:'Mais'}[tab];$('add').hidden=tab!=='lista';
- if(!gotI||!gotT){$('count').textContent='';const h=tab==='mais'&&store?vMais():off?`<div class="empty"><h2>A lista não abriu</h2><p>${esc(off)}</p><button class="sec" data-a="again0">Tentar de novo</button></div>`:'<p class="hint" style="padding-top:28px">Abrindo a lista…</p>';if(h!==lastH)$('view').innerHTML=lastH=h;return}
+ if(!gotI||!gotT){$('count').textContent='';const h=tab==='mais'&&store?vMais():off?`<div class="empty"><h2>A lista não abriu</h2><p>${esc(off)}</p><button class="sec" data-a="again0">Tentar de novo</button>${store?' <button class="txt" data-a="other">Usar outro convite</button>':''}</div>`:'<p class="hint" style="padding-top:28px">Abrindo a lista…</p>';if(h!==lastH)$('view').innerHTML=lastH=h;return}
  const c=S.L.filter(i=>i.st==='cart').length,l=S.L.filter(i=>i.st==='list').length;$('count').textContent=tab==='lista'?(l?'Falta'+(l>1?'m ':' ')+l:c?'Tudo no carrinho':''):tab==='sempre'?(S.L.length?pl(S.L.length,'item','itens'):''):tab==='historico'&&S.T.length?pl(S.T.length,'compra','compras'):'';
  let v=$('view');if(tab==='sempre'){if(!$('find')){v.innerHTML='<input id="find" type="search" aria-label="Procurar item" placeholder="Procurar item"><div id="fl"></div>';$('find').value=find;$('find').oninput=e=>{find=e.target.value;draw()};lastH=''}v=$('fl')}
  const h=tab==='lista'?vLista():tab==='sempre'?vSempre():tab==='mais'?vMais():vHist();
@@ -330,16 +329,15 @@ $('fEnd').onsubmit=e=>{e.preventDefault();const v=money($('nTotal').value);if(Nu
 
 // ---------- entrada ----------
 const dead=t=>{off=t;draw()};
-const newCode=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
-function enter(c,fresh){LS.set('convite',null);LS.set('nome',me);LS.set('code',c);if(FBX&&uid)FBX.f.setDoc(FBX.f.doc(FBX.db,'users',uid),{code:c}).catch(()=>{});if(store)return location.reload();code=c;$('gate').hidden=true;connect(fresh)}
+function enter(c){LS.set('convite',null);LS.set('nome',me);LS.set('code',c);if(FBX&&uid)FBX.f.setDoc(FBX.f.doc(FBX.db,'users',uid),{code:c}).catch(()=>{});if(store)return location.reload();code=c;$('gate').hidden=true;connect()}
 function gate(inv,keep){$('gate').hidden=false;$('gName').value=me;$('gErr').textContent='';$('gLink').value='';$('gLogin').hidden=true;$('gNameL').hidden=false;
- $('gMsg').textContent=inv?'Este link é de outra lista. Entrar nela troca a lista deste celular.':'Crie a lista de vocês ou entre com o link que recebeu.';
- $('gNew').hidden=$('gJoinBox').hidden=!!inv;$('gGo').hidden=!inv;$('gKeep').hidden=!keep;$('gBack').hidden=!store;
- const go=(c,fresh)=>{me=$('gName').value.trim();enter(c,fresh)};
- $('gGo').onclick=()=>go(inv);$('gKeep').onclick=()=>go(keep);$('gNew').onclick=()=>go(newCode(),true);$('gBack').onclick=()=>$('gate').hidden=true;
+ $('gMsg').textContent=inv?'Este link é de outra lista. Entrar nela troca a lista deste celular.':'Só entra quem tem convite. Peça o link para quem já usa e cole aqui.';
+ $('gJoinBox').hidden=!!inv;$('gGo').hidden=!inv;$('gKeep').hidden=!keep;$('gBack').hidden=!store;
+ const go=c=>{me=$('gName').value.trim();enter(c)};
+ $('gGo').onclick=()=>go(inv);$('gKeep').onclick=()=>go(keep);$('gBack').onclick=()=>$('gate').hidden=true;
  $('gJoin').onclick=()=>{const m=$('gLink').value.match(/(?:L=|^\s*)([A-Za-z0-9]{20,})\s*$/);m?go(m[1]):$('gErr').textContent='Esse link não parece ser de uma lista. Confira se copiou inteiro.'}}
-function login(){$('gate').hidden=false;for(const k of ['gNameL','gNew','gGo','gKeep','gJoinBox','gBack'])$(k).hidden=true;$('gLogin').hidden=false;
- $('gMsg').textContent=pend.h?'Você recebeu o convite de uma lista de compras. Entre com sua conta do Google para abrir.':'Entre com sua conta do Google para abrir a lista.';
+function login(){$('gate').hidden=false;for(const k of ['gNameL','gGo','gKeep','gJoinBox','gBack'])$(k).hidden=true;$('gLogin').hidden=false;
+ $('gMsg').textContent=pend.h?'Você recebeu o convite de uma lista de compras. Entre com sua conta do Google para abrir.':'Só para convidados. Entre com sua conta do Google.';
  $('gLogin').onclick=()=>{$('gMsg').textContent='Abrindo o Google…';FBX.f.signInWithPopup(FBX.auth,new FBX.f.GoogleAuthProvider()).catch(e=>{$('gMsg').textContent=e?.code==='auth/unauthorized-domain'?'Falta autorizar este endereço no Firebase.':'Não deu para entrar. Toque de novo.'})}}
 async function logged(u){if(store||uid)return;uid=u.uid;if(!me){me=(u.displayName||'').trim().split(' ')[0].slice(0,20);LS.set('nome',me)}$('gate').hidden=true;
  const {h,saved}=pend;
@@ -350,10 +348,9 @@ async function logged(u){if(store||uid)return;uid=u.uid;if(!me){me=(u.displayNam
  if(h||c)return enter(h||c);
  gate()}
 function boot(){store.sub('items',m=>{items=m;gotI=1;draw();flush()});store.sub('trips',m=>{trips=m;gotT=1;draw();flush()})}
-async function connect(fresh){const slow=setTimeout(()=>{if(!gotI||!gotT)dead('Sem conexão. Abra uma vez com internet para baixar a lista neste celular.')},12000);
+async function connect(){const slow=setTimeout(()=>{if(!gotI||!gotT)dead('Sem conexão. Abra uma vez com internet para baixar a lista neste celular.')},12000);
  store=cloud(FBX,code);
- if(fresh){LS.set('sinc',code);const o=local().dump();for(const [id,d] of Object.entries(o.items))store.set('items',id,d);for(const [id,d] of Object.entries(o.trips))store.set('trips',id,d)}
- boot();if(fresh)invite()}
+ boot()}
 async function start(){const n=(location.hash.match(/L=([A-Za-z0-9]{20,})/)||[])[1],saved=LS.get('code');
  if(n){LS.set('convite',n);history.replaceState(null,'',location.pathname)}
  const h=LS.get('convite');
