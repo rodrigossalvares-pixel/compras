@@ -54,7 +54,7 @@ h2{font-size:23px;font-weight:400;padding:30px 0 10px}h3{font-size:13px;font-wei
 .box{flex:none;width:24px;height:24px;border:1.5px solid var(--edge);border-radius:50%;display:grid;place-items:center}
 .box svg{width:14px;height:14px;stroke:var(--onred);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
 .on .box{background:var(--red);border-color:var(--red)}.on .box svg{visibility:visible}.on b{text-decoration:line-through;color:var(--dim)}
-.qty{flex:none;margin-left:auto;padding:4px 6px;font-size:15px;font-weight:500;color:var(--dim);white-space:nowrap}
+.qty{flex:none;margin-left:auto;padding:4px 10px;border-radius:10px;background:#d6ee8617;font-size:14px;font-weight:600;color:var(--pop);white-space:nowrap}.on .qty{background:var(--soft);color:var(--dim)}
 .more{flex:none;width:44px;color:var(--dim);font-size:22px;font-weight:700}
 .plus{flex:none;margin:0 4px 0 10px;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--red);font-size:24px;line-height:1}
 .plus.ok{background:none;font-size:18px}
@@ -74,10 +74,12 @@ nav button{display:grid;justify-items:center;align-content:center;gap:4px;font-w
 nav [aria-current=page]{color:var(--red)}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--soft);color:var(--ink);border:1px solid var(--edge);border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:54px;z-index:5;box-shadow:0 10px 30px #0003}
 #toast span{flex:1;overflow-wrap:anywhere}#toast button{font-weight:600;color:var(--pop);padding:0 12px}
-dialog{border:1px solid var(--line);border-radius:26px;padding:24px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000b}
+dialog{border:1px solid var(--line);border-radius:26px;padding:24px 20px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000b}
 dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}dialog label input,dialog label select,#gate label input{margin-top:6px;font-size:16px;font-weight:400}
-.duo{display:grid;grid-template-columns:2fr 3fr;gap:12px}@media(max-height:560px){body:has(#q:focus,#find:focus,#nome:focus) nav{display:none}}
-@media(max-height:560px) and (max-width:500px){dialog{padding:14px 18px;max-height:calc(100% - 12px)}dialog h2{font-size:21px;padding-bottom:8px}dialog label{margin-bottom:10px}dialog label input,dialog label select{height:46px;margin-top:4px}#eWhen,#eMore{display:none}} /* teclado aberto: só o que importa */
+.duo{display:grid;grid-template-columns:minmax(122px,.8fr) 1fr;gap:10px}dialog #eSec{padding:0 4px 0 10px;font-size:15px}.duo>div label{margin:0}
+.step{display:flex;height:50px;margin-top:6px;border:1.5px solid var(--edge);border-radius:12px;background:var(--field)}.step:focus-within{border-color:var(--pop)}.step input{height:100%;padding:0;border:0;outline:0;background:none;text-align:center;font-size:15px}.step button{flex:none;width:36px;min-height:0;color:var(--pop);font-size:22px;line-height:1}
+@media(max-height:560px){body:has(#q:focus,#find:focus,#nome:focus) nav{display:none}}
+@media(max-height:560px) and (max-width:500px){dialog{padding:14px 18px;max-height:calc(100% - 12px)}dialog h2{font-size:21px;padding-bottom:8px}dialog label{margin-bottom:10px}dialog label input,dialog label select,.step{height:46px;margin-top:4px}#eWhen,#eMore{display:none}} /* teclado aberto: só o que importa */
 h2:focus{outline:0}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.btns .main{flex:1}
 #gate{position:fixed;inset:0;z-index:9;background:radial-gradient(75% 38% at 50% 40%,#1b2a1c,transparent) var(--bg);overflow:auto;padding-block:calc(40px + env(safe-area-inset-top,0px)) calc(36px + env(safe-area-inset-bottom,0px))}
@@ -114,7 +116,7 @@ h2:focus{outline:0}
 
 <dialog id="dEdit"><form id="fEdit" method="dialog" autocomplete="off"><h2 id="eT" tabindex="-1" autofocus>Editar item</h2>
 <label>Nome<input id="eName" maxlength="80" required></label>
-<div class="duo"><label>Quantidade<input id="eQty" maxlength="20" placeholder="2 ou 1,5 kg"></label>
+<div class="duo"><div><label for="eQty">Quantidade</label><div class="step"><button type="button" id="eSub" aria-label="Diminuir quantidade">−</button><input id="eQty" maxlength="20" placeholder="1"><button type="button" id="eAdd" aria-label="Aumentar quantidade">+</button></div></div>
 <label>Corredor<select id="eSec"></select></label></div>
 <label>Observação<input id="eNote" maxlength="120" placeholder="Ex.: marca, sem lactose"></label>
 <p id="eWhen" class="hint" style="margin:-4px 0 12px"></p>
@@ -218,7 +220,7 @@ addEventListener('online',status);addEventListener('offline',status);
 // ---------- telas ----------
 const day=t=>{const d=new Date(t),n=new Date(),z=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),k=Math.round((z(n)-z(d))/864e5);return k<=0?'hoje':k===1?'ontem':k<14?'há '+k+' dias':k<60?'há '+Math.round(k/7)+' semanas':'há '+Math.round(k/30)+' meses'};
 const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),pl=(n,a,b)=>n+' '+(n===1?a:b);
-const qt=q=>q?`<span class="qty">${esc(/^\d+$/.test(q)?q+'×':q)}</span>`:'';
+const qt=q=>q?`<span class="qty">${esc(/^\d+([.,]\d+)?$/.test(q)?q+' un':q)}</span>`:'';
 const tick='<span class="box"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></span>';
 const who=i=>i.by&&i.by!==me?'por '+i.by:'';
 const dm=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',...(new Date(t).getFullYear()!==new Date().getFullYear()&&{year:'numeric'})});
@@ -306,7 +308,10 @@ $('q').oninput=()=>$('q').value.includes('\n')?sendQ():sug();
 $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendQ()}};
 $('eSec').innerHTML=SEC.map(s=>`<option>${s[0]}</option>`).join('');
 function edit(i){editing=i.id;$('eName').value=i.name;$('eQty').value=i.qty;$('eSec').value=SEC.some(x=>x[0]===i.sec)?i.sec:OUT;$('eNote').value=i.note||'';$('eOff').hidden=i.st==='off';$('eWhen').textContent=(i.st==='list'&&i.at>1e12?'Na lista desde '+new Date(i.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')+'.':'')+(i.last?' Última compra em '+dm(i.last)+'.':'');$('eT').textContent='Editar item';$('eOk').textContent='Salvar';$('eMore').hidden=false;$('eErr').textContent='';$('dEdit').showModal()}
-function novo(p){adding={};$('eName').value=p?.name||'';$('eQty').value=p?.qty||'';$('eNote').value='';$('eWhen').textContent='';$('eT').textContent='Novo item';$('eOk').textContent='Pôr na lista';$('eMore').hidden=true;$('eErr').textContent='';fill();$('dEdit').showModal();$(p?'eQty':'eName').focus()}
+function novo(p){adding={};$('eName').value=p?.name||'';$('eQty').value=p?.qty||'';$('eNote').value='';$('eWhen').textContent='';$('eT').textContent='Novo item';$('eOk').textContent='Pôr na lista';$('eMore').hidden=true;$('eErr').textContent='';fill();$('dEdit').showModal();if(!p)$('eName').focus()}
+const step=d=>{const m=$('eQty').value.trim().match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);if(!m&&$('eQty').value.trim())return;const u=m?m[2]:'',k=/^(kg|quilos?|l|litros?)$/i.test(u)?.5:/^(g|gramas?|ml)$/i.test(u)?100:1,n=Math.round(((m?+m[1].replace(',','.'):1)+d*k)*100)/100;
+ if(n>0)$('eQty').value=!u&&n===1?'':String(n).replace('.',',')+(u?' '+u:'')}; // vazio vale 1
+$('eSub').onclick=()=>step(-1);$('eAdd').onclick=()=>step(1);
 function fill(){const p=parse($('eName').value),e=p&&byName(p.name);if(!adding.sec)$('eSec').value=e&&SEC.some(x=>x[0]===e.sec)?e.sec:p?guess(p.name):OUT;if(!adding.note)$('eNote').value=e?.note||''} // corredor e observação vêm sozinhos, até a pessoa mexer
 $('eSec').onchange=()=>{if(adding)adding.sec=true};$('eNote').oninput=()=>{if(adding)adding.note=true};
 $('dEdit').addEventListener('close',()=>{editing=adding=null;if(wait==='form')wait=false});$('eX').onclick=()=>$('dEdit').close();$('nX').onclick=()=>$('dEnd').close();
