@@ -22,6 +22,10 @@ Firestore, por lista (`code` = código do convite, 24 caracteres):
 - `lists/{code}/push/{aparelho}`: celulares que recebem aviso: `sub` (assinatura do navegador), `uid`, `by`, `at`. Ao tirar alguém do campo `emails`, apagar também os registros dessa pessoa aqui.
 - `users/{uid}`: `code` da lista da pessoa.
 
+Liberar uma pessoa são dois passos, e sem o segundo o Google recusa o login:
+1. Pôr o e-mail em `emails` da lista dela (lista nova: documento com código de 24 caracteres sorteado).
+2. Cadastrar a conta com esse e-mail no Firebase Auth, com e-mail confirmado (`accounts` da API do Identity Toolkit). A criação de contas pelo app está fechada (`disabledUserSignup`), para estranho nem conseguir login. Quem já está cadastrado entra com o Google normalmente.
+
 Modo local: as mesmas estruturas em `localStorage`, chaves `compras:d:items` e `compras:d:trips`. Também `compras:nome` e `compras:code`.
 
 O `id` do item é o nome normalizado (`pao-de-forma`). Um item no carrinho passa a `off` quando uma compra fechada tem `cut` maior ou igual ao `at` dele.

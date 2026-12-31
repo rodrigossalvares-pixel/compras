@@ -189,17 +189,17 @@ function cloud({f,db},code){ // compartilhado, com cópia no aparelho para usar 
   if(c==='items'){if(!s.metadata.fromCache)LS.set('sinc',code);else if(!s.docs.length&&LS.get('sinc')!==code)return} // vazia só no aparelho: espera o servidor confirmar
   cb(new Map(s.docs.map(d=>[d.id,d.data()])))},onErr)},
   set:(c,id,d)=>f.setDoc(ref(c,id),d).catch(onErr),merge:(c,id,p)=>f.setDoc(ref(c,id),p,{merge:true}).catch(onErr),del:(c,id)=>f.deleteDoc(ref(c,id)).catch(onErr)}}
-function onErr(e){if(e?.code==='permission-denied'&&(!gotI||!gotT)){nao=1;const m=FBX?.auth?.currentUser?.email;return dead('A conta '+(m||'que você usou')+' não está liberada nesta lista. Entre com a conta certa ou peça para liberarem o seu e-mail.')}toast(e?.code==='permission-denied'?'O banco recusou o acesso a esta lista.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
+function onErr(e){if(saindo)return;if(e?.code==='permission-denied'&&(!gotI||!gotT)){if(nao)return;nao=1;const m=FBX?.auth?.currentUser?.email;volta();return dead('A conta '+(m||'que você usou')+' não está liberada nesta lista. Entre com a conta certa ou peça para liberarem o seu e-mail.')}toast(e?.code==='permission-denied'?'O banco recusou o acesso a esta lista.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
 
-let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,adding=null,deferred=null,ver=0,pop='',wait=false,off='',nao=0;
+let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,adding=null,deferred=null,ver=0,pop='',wait=false,off='',nao=0,minha=0,saindo=0;
 const setI=(id,d)=>{items.set(id,d);store.set('items',id,d);draw()},delI=id=>{items.delete(id);store.del('items',id);draw()};
 const patch=(id,p)=>{const o=items.get(id);if(!o)return;items.set(id,{...o,...p});store.merge('items',id,p);draw()};
 const setT=(id,d)=>{trips.set(id,d);store.set('trips',id,d);draw()},delT=id=>{trips.delete(id);store.del('trips',id);draw()};
 const mergeT=(id,p)=>{const o=trips.get(id);if(!o)return;trips.set(id,{...o,...p});store.merge('trips',id,p);draw()};
 
-const allT=()=>[...trips].filter(([,t])=>t&&t.at).map(([id,t])=>({id,...t,items:Array.isArray(t.items)?t.items:[]})).sort((a,b)=>b.at-a.at);
+const allT=()=>[...trips].filter(([,t])=>t&&+t.at).map(([id,t])=>({id,...t,items:(Array.isArray(t.items)?t.items:[]).filter(i=>i&&typeof i.id==='string'&&typeof i.name==='string')})).sort((a,b)=>b.at-a.at); // registro com defeito é ignorado, não trava o app
 let S={T:[],cut:{},L:[]};
-function calc(){const T=allT(),cut={},buys={};for(const t of T)for(const i of t.items){cut[i.id]=Math.max(cut[i.id]||0,t.cut||t.at);if(!t.gone)(buys[i.id]??=[]).push(t.at)}
+function calc(){const T=allT(),cut=Object.create(null),buys=Object.create(null);for(const t of T)for(const i of t.items){cut[i.id]=Math.max(cut[i.id]||0,t.cut||t.at);if(!t.gone)(buys[i.id]??=[]).push(t.at)}
  const L=[...items].filter(([,d])=>d&&typeof d.name==='string'&&d.name).map(([id,d])=>({id,...d,qty:String(d.qty||''),st:d.st==='cart'&&(cut[id]||0)>=d.at?'off':d.st,buys:buys[id]||[]}));
  for(const i of L){const b=i.buys;i.last=b[0]||0;if(b.length>2){i.gap=(b[0]-b[b.length-1])/(b.length-1);i.due=i.gap>864e5&&Date.now()-b[0]>=i.gap*.9}}
  S={T:T.filter(t=>!t.gone),cut,L}}
@@ -267,7 +267,7 @@ let lastH='';
 function draw(){calc();status();document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  const nm=me.trim().split(/\s+/)[0];$('date').textContent=tab==='lista'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'';
  $('title').textContent={lista:nm?'Olá, '+nm:'Compraí',sempre:'De sempre',historico:'Histórico',mais:'Mais'}[tab];$('add').hidden=tab!=='lista';
- if(!gotI||!gotT){$('count').textContent='';const h=tab==='mais'&&store?vMais():off?`<div class="empty"><h2>A lista não abriu</h2><p>${esc(off)}</p><div class="btns">${nao?'<button class="main" data-a="out">Trocar de conta</button>':''}<button class="sec" data-a="again0">Tentar de novo</button>${store?'<button class="txt" data-a="other">Usar outro convite</button>':''}</div></div>`:'<p class="hint" style="padding-top:28px">Abrindo a lista…</p>';if(h!==lastH)$('view').innerHTML=lastH=h;return}
+ if(!gotI||!gotT){$('count').textContent='';const h=tab==='mais'&&store?vMais():off?`<div class="empty"><h2>A lista não abriu</h2><p>${esc(off)}</p><div class="btns">${nao?'<button class="main" data-a="out">Trocar de conta</button>':''}<button class="sec" data-a="again0">${minha?'Abrir a minha lista':'Tentar de novo'}</button>${store?'<button class="txt" data-a="other">Usar outro convite</button>':''}</div></div>`:'<p class="hint" style="padding-top:28px">Abrindo a lista…</p>';if(h!==lastH)$('view').innerHTML=lastH=h;return}
  const c=S.L.filter(i=>i.st==='cart').length,l=S.L.filter(i=>i.st==='list').length;$('count').textContent=tab==='lista'?(l?'Falta'+(l>1?'m ':' ')+l:c?'Tudo no carrinho':''):tab==='sempre'?(S.L.length?pl(S.L.length,'item','itens'):''):tab==='historico'&&S.T.length?pl(S.T.length,'compra','compras'):'';
  let v=$('view');if(tab==='sempre'){if(!$('find')){v.innerHTML='<input id="find" type="search" aria-label="Procurar item" placeholder="Procurar item"><div id="fl"></div>';$('find').value=find;$('find').oninput=e=>{find=e.target.value;draw()};lastH=''}v=$('fl')}
  const h=tab==='lista'?vLista():tab==='sempre'?vSempre():tab==='mais'?vMais():vHist();
@@ -294,7 +294,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(a==='inst'&&deferred){deferred.prompt();deferred=null;draw()}
  if(a==='other')gate();
  if(a==='avOn')avLiga();if(a==='avOff')avDesliga();
- if(a==='out'&&FBX)avDesliga(1).finally(()=>FBX.f.signOut(FBX.auth));
+ if(a==='out'&&FBX)sair();
  if(a==='rest')$('rest').click();
  if(a==='bkp'){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'compras',at:Date.now(),items:Object.fromEntries(items),trips:Object.fromEntries(trips)})],{type:'application/json'})),l=document.createElement('a'),d=new Date();l.href=u;l.download=`compras-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 });
@@ -361,6 +361,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)avManda()})
 
 // ---------- entrada ----------
 const dead=t=>{off=t;draw()};
+async function sair(){if(!navigator.onLine)return toast('Sem internet. Saia quando o sinal voltar, para não perder o que ainda não subiu.');if(saindo)return;saindo=1;toast('Saindo…');
+ const {f,db}=FBX;await avDesliga(1);try{await prazo(f.waitForPendingWrites(db),5000);await prazo(f.terminate(db),5000);await prazo(f.clearIndexedDbPersistence(db),5000)}catch{} // apaga a cópia da lista deste aparelho
+ LS.set('sinc',null);if(nao&&!minha)LS.set('convite',code);LS.set('code',null);await f.signOut(FBX.auth)} // conta errada: o convite espera a conta certa
+async function volta(){const c=code,{f,db}=FBX;try{await prazo(f.waitForPendingWrites(db),5000);const m=(await f.getDoc(f.doc(db,'users',uid))).data()?.code;if(m&&m!==c){minha=1;LS.set('code',m);dead('Esse convite não vale para a sua conta. A sua lista continua guardada.')}}catch{}} // convite falso não tira ninguém da própria lista
 function enter(c){LS.set('convite',null);LS.set('nome',me);LS.set('code',c);if(FBX&&uid)FBX.f.setDoc(FBX.f.doc(FBX.db,'users',uid),{code:c}).catch(()=>{});if(store)return location.reload();code=c;$('gate').hidden=true;connect()}
 function gate(inv,keep){$('gate').hidden=false;$('gName').value=me;$('gErr').textContent='';$('gLink').value='';$('gLogin').hidden=true;$('gNameL').hidden=false;
  $('gMsg').textContent=inv?'Este link é de outra lista. Entrar nela troca a lista deste celular.':'Só entra quem tem convite. Peça o link para quem já usa e cole aqui.';
@@ -370,7 +374,7 @@ function gate(inv,keep){$('gate').hidden=false;$('gName').value=me;$('gErr').tex
  $('gJoin').onclick=()=>{const m=$('gLink').value.match(/(?:L=|^\s*)([A-Za-z0-9]{20,})\s*$/);m?go(m[1]):$('gErr').textContent='Esse link não parece ser de uma lista. Confira se copiou inteiro.'}}
 function login(){$('gate').hidden=false;for(const k of ['gNameL','gGo','gKeep','gJoinBox','gBack'])$(k).hidden=true;$('gLogin').hidden=false;
  $('gMsg').textContent=pend.h?'Você recebeu o convite de uma lista de compras. Entre com a conta do Google que foi liberada.':'Só para convidados. Entre com sua conta do Google.';
- $('gLogin').onclick=()=>{$('gMsg').textContent='Abrindo o Google…';const g=new FBX.f.GoogleAuthProvider();g.setCustomParameters?.({prompt:'select_account'});FBX.f.signInWithPopup(FBX.auth,g).catch(e=>{$('gMsg').textContent=e?.code==='auth/unauthorized-domain'?'Falta autorizar este endereço no Firebase.':'Não deu para entrar. Toque de novo.'})}}
+ $('gLogin').onclick=()=>{$('gMsg').textContent='Abrindo o Google…';const g=new FBX.f.GoogleAuthProvider();g.setCustomParameters?.({prompt:'select_account'});FBX.f.signInWithPopup(FBX.auth,g).catch(e=>{$('gMsg').textContent=e?.code==='auth/unauthorized-domain'?'Falta autorizar este endereço no Firebase.':e?.code==='auth/admin-restricted-operation'?'Esta conta ainda não foi liberada. Peça para liberarem o seu e-mail ou entre com outra conta.':'Não deu para entrar. Toque de novo.'})}}
 async function logged(u){if(store||uid)return;uid=u.uid;if(!me){me=(u.displayName||'').trim().split(' ')[0].slice(0,20);LS.set('nome',me)}$('gate').hidden=true;
  const {h,saved}=pend;
  if(h&&saved&&h!==saved)return gate(h,saved);
