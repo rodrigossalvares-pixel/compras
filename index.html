@@ -175,7 +175,7 @@ function cloud({f,db},code){ // compartilhado, com cópia no aparelho para usar 
   set:(c,id,d)=>f.setDoc(ref(c,id),d).catch(onErr),merge:(c,id,p)=>f.setDoc(ref(c,id),p,{merge:true}).catch(onErr),del:(c,id)=>f.deleteDoc(ref(c,id)).catch(onErr)}}
 function onErr(e){toast(e?.code==='permission-denied'?'O banco recusou o acesso. Falta publicar as regras no Firebase.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
 
-let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,deferred=null,ver=0,pop='';
+let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,deferred=null,ver=0,pop='',wait=false,off='';
 const setI=(id,d)=>{items.set(id,d);store.set('items',id,d);draw()},delI=id=>{items.delete(id);store.del('items',id);draw()};
 const patch=(id,p)=>{const o=items.get(id);if(!o)return;items.set(id,{...o,...p});store.merge('items',id,p);draw()};
 const setT=(id,d)=>{trips.set(id,d);store.set('trips',id,d);draw()},delT=id=>{trips.delete(id);store.del('trips',id);draw()};
@@ -218,10 +218,11 @@ function vLista(){const L=S.L.filter(i=>i.st==='list'),C=S.L.filter(i=>i.st==='c
  if(C.length)h+=`<section><h2>No carrinho</h2><div class="card">${C.map(row).join('')}</div></section><div class="end"><button class="main" data-a="end">Fechar compra (${C.length})</button></div>`;
  if(due.length)h+=`<section><h2>Talvez esteja na hora</h2><p class="hint">Pelo ritmo das últimas compras.</p><div class="card">${due.map(always).join('')}</div></section>`;
  if(L.length)h+=`<div class="end"><button class="sec" data-a="copy">Mandar a lista por mensagem</button></div>`;return h}
-const always=i=>`<div class="row"><button class="go" data-a="edit" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${i.buys.length?pl(i.buys.length,'compra','compras')+' · última '+day(i.last):'Ainda não comprado'}</small></span></button>${plus(i.id,i.name,i.st==='list')}</div>`;
+const always=i=>`<div class="row"><button class="go" data-a="back" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${i.st==='list'?'Já está na lista':i.st==='cart'?'No carrinho':i.buys.length?pl(i.buys.length,'compra','compras')+' · última '+day(i.last):'Ainda não comprado'}</small></span></button><button class="more" data-a="edit" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.name)}">⋯</button>${plus(i.id,i.name,i.st==='list')}</div>`;
+const tip='<p class="hint" style="padding-top:14px">Toque no item para pôr na lista.</p>';
 function vSempre(){const f=norm(find),L=S.L.filter(i=>!f||norm(i.name).includes(f)).sort((a,b)=>b.buys.length-a.buys.length||b.last-a.last||az(a,b));
  if(!S.L.length)return `<div class="empty"><h2>Nada por aqui ainda</h2><p>Tudo que entrar na lista fica guardado nesta tela, do mais comprado ao menos comprado.</p></div>`;
- return L.length?`<div class="card" style="margin-top:16px">${L.slice(0,300).map(always).join('')}</div>`:`<p class="hint" style="padding-top:24px">Nada com esse nome.</p>`}
+ return L.length?`${tip}<div class="card" style="margin-top:12px">${L.slice(0,300).map(always).join('')}</div>`:`<p class="hint" style="padding-top:24px">Nada com esse nome.</p>`}
 const mon=t=>{const k=new Date(t).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return k[0].toUpperCase()+k.slice(1)};
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'agora':m<60?'há '+m+' min':m<1440&&new Date(t).getDate()===new Date().getDate()?'há '+Math.floor(m/60)+' h':day(t)};
 function vRecent(){const R=S.L.filter(i=>i.at>1e12).sort((a,b)=>b.at-a.at).slice(0,8);if(!R.length)return '';
@@ -243,7 +244,7 @@ function sug(){const w=norm(($('q').value.split(/,(?!\d)|;/).pop()||'').replace(
 let lastH='';
 function draw(){calc();status();document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('title').textContent={lista:'Compras',sempre:'De sempre',historico:'Histórico',mais:'Mais'}[tab];$('add').hidden=tab!=='lista';
- if(!gotI||!gotT)return;
+ if(!gotI||!gotT){$('count').textContent='';const h=tab==='mais'&&store?vMais():off?`<div class="empty"><h2>A lista não abriu</h2><p>${esc(off)}</p><button class="sec" data-a="again0">Tentar de novo</button></div>`:'<p class="hint" style="padding-top:28px">Abrindo a lista…</p>';if(h!==lastH)$('view').innerHTML=lastH=h;return}
  const c=S.L.filter(i=>i.st==='cart').length,l=S.L.filter(i=>i.st==='list').length;$('count').textContent=tab==='lista'?(l?'Falta'+(l>1?'m ':' ')+l:c?'Tudo no carrinho':''):tab==='sempre'?(S.L.length?pl(S.L.length,'item','itens'):''):tab==='historico'&&S.T.length?pl(S.T.length,'compra','compras'):'';
  let v=$('view');if(tab==='sempre'){if(!$('find')){v.innerHTML='<input id="find" type="search" aria-label="Procurar item" placeholder="Procurar item"><div id="fl"></div>';$('find').value=find;$('find').oninput=e=>{find=e.target.value;draw()};lastH=''}v=$('fl')}
  const h=tab==='lista'?vLista():tab==='sempre'?vSempre():tab==='mais'?vMais():vHist();
@@ -256,7 +257,7 @@ const link=()=>location.origin+location.pathname+'#L='+code;
 function invite(){$('iLink').value=link();$('dInv').showModal()}
 const send=(d,ok)=>navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(d.url||d.text).then(()=>toast(ok),()=>toast('O navegador não deixou copiar'));
 $('iX').onclick=()=>$('dInv').close();$('iSend').onclick=()=>send({title:'Nossa Casa',text:'Nossa lista de compras',url:link()},'Link copiado');
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.tab)return go(b.dataset.tab);const a=b.dataset.a,id=b.dataset.id;if(!a||!store)return;calc();const i=S.L.find(x=>x.id===id);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.tab)return go(b.dataset.tab);const a=b.dataset.a,id=b.dataset.id;if(a==='again0')return location.reload();if(!a||!store)return;calc();const i=S.L.find(x=>x.id===id);
  if(a==='tick'&&i){pop=id;setTimeout(()=>{if(pop===id)pop=''},400);navigator.vibrate?.(10)}
  if(a==='tick'&&i)patch(id,{st:i.st==='cart'?'list':'cart',at:stamp(id),who:me});
  if(a==='edit'&&i)edit(i);
@@ -279,7 +280,11 @@ $('rest').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   toast(n?'Cópia restaurada. '+pl(n,'registro voltou','registros voltaram')+'.':'Nada novo nessa cópia.')}catch{toast('Esse arquivo não é uma cópia da lista.')}};
 document.addEventListener('change',e=>{if(e.target.id==='nome'){me=e.target.value.trim();LS.set('nome',me);draw()}});
 document.addEventListener('toggle',e=>{const t=e.target.dataset?.t;if(t&&e.target.tagName==='DETAILS'){e.target.open?open.add(t):open.delete(t)}},true);
-const sendQ=()=>{if(!store)return;const a=split($('q').value);$('q').value='';if(a.length)putMany(a);else sug()};
+const ready=()=>store&&gotI&&gotT;
+const sendQ=()=>{const a=split($('q').value);if(!a.length){$('q').value='';sug();$('q').focus();return toast('Escreva o item e toque no +')}
+ if(!ready()){wait=true;return toast('Abrindo a lista. O item entra assim que ela carregar.')} // antes de carregar, gravaria por cima de item que já existe
+ $('q').value='';putMany(a)};
+const flush=()=>{if(wait&&ready()){wait=false;if($('q').value.trim())sendQ()}};
 $('add').onsubmit=e=>{e.preventDefault();sendQ()};
 $('q').oninput=()=>$('q').value.includes('\n')?sendQ():sug();
 $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendQ()}};
@@ -297,7 +302,7 @@ $('fEnd').onsubmit=e=>{e.preventDefault();const v=money($('nTotal').value);if(Nu
  $('nPlace').value=$('nTotal').value='';toast('Compra guardada no histórico',()=>delT(id))};
 
 // ---------- entrada ----------
-const dead=t=>{$('view').innerHTML='<div class="empty"><h2>A lista não abriu</h2><p></p></div>';$('view').querySelector('p').textContent=t;lastH=''};
+const dead=t=>{off=t;draw()};
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 function enter(c,fresh){LS.set('nome',me);LS.set('code',c);if(FBX&&uid)FBX.f.setDoc(FBX.f.doc(FBX.db,'users',uid),{code:c}).catch(()=>{});if(store)return location.reload();code=c;$('gate').hidden=true;connect(fresh)}
 function gate(inv,keep){$('gate').hidden=false;$('gName').value=me;$('gErr').textContent='';$('gLink').value='';$('gLogin').hidden=true;$('gNameL').hidden=false;
@@ -317,7 +322,7 @@ async function logged(u){if(store||uid)return;uid=u.uid;if(!me){me=(u.displayNam
  let c;try{c=(await FBX.f.getDoc(FBX.f.doc(FBX.db,'users',uid))).data()?.code}catch{} // a lista da conta, em celular novo
  if(c)return enter(c);
  gate()}
-function boot(){store.sub('items',m=>{items=m;gotI=1;draw()});store.sub('trips',m=>{trips=m;gotT=1;draw()})}
+function boot(){store.sub('items',m=>{items=m;gotI=1;draw();flush()});store.sub('trips',m=>{trips=m;gotT=1;draw();flush()})}
 async function connect(fresh){const slow=setTimeout(()=>{if(!gotI||!gotT)dead('Sem conexão. Abra uma vez com internet para baixar a lista neste celular.')},12000);
  store=cloud(FBX,code);
  if(fresh){const o=local().dump();for(const [id,d] of Object.entries(o.items))store.set('items',id,d);for(const [id,d] of Object.entries(o.trips))store.set('trips',id,d)}
@@ -328,12 +333,13 @@ async function start(){const h=(location.hash.match(/L=([A-Za-z0-9]{20,})/)||[])
  if(!window.FB){mode='local';store=local();return boot()}
  mode='cloud';pend={h,saved};
  try{await fbInit()}catch{return dead('Não consegui carregar o app. Confira a internet e abra de novo.')}
+ setTimeout(()=>{if(!store&&$('gate').hidden)dead('Não consegui conferir seu login. Confira a internet e tente de novo.')},12000);
  FBX.f.onAuthStateChanged(FBX.auth,u=>u?logged(u):store?location.reload():login())}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;draw()});addEventListener('appinstalled',()=>{deferred=null;draw()});
 // ---------- versão nova ----------
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const sw=navigator.serviceWorker;let going=false;
  sw.addEventListener('controllerchange',()=>{if(going)location.reload()});
- sw.ready.then(()=>caches.keys()).then(k=>{ver=Math.min(...k.map(x=>+(x.match(/^compras-v(\d+)$/)||[])[1]).filter(Boolean));if(!isFinite(ver))return ver=0;const old=LS.get('versao');LS.set('versao',ver);if(old?+old!==ver:LS.get('code'))toast('App atualizado. Versão '+ver+'.');draw()}).catch(()=>{});
+ sw.ready.then(()=>caches.keys()).then(k=>{ver=Math.min(...k.map(x=>+(x.match(/^compras-v(\d+)$/)||[])[1]).filter(Boolean));if(!isFinite(ver))return ver=0;const old=LS.get('versao');LS.set('versao',ver);if(old&&+old!==ver)toast('App atualizado. Versão '+ver+'.');draw()}).catch(()=>{});
  sw.register('sw.js').then(reg=>{const see=()=>{$('upd').hidden=!(reg.waiting&&sw.controller)};see();
   reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',see));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})}); // app que ficou aberto também descobre

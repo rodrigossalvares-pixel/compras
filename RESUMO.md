@@ -16,7 +16,7 @@ Atualizado em 30/12/2026.
 - Fechar compra: guarda no histórico, com local e total opcionais.
 - Histórico por mês, com total gasto. Traz de volta a compra inteira ou um item.
 - Últimas mexidas: as 8 últimas ações, com quem fez e quando. Botão Desmarcar para clique errado.
-- De sempre: todos os itens já usados, do mais comprado ao menos comprado, com busca.
+- De sempre: todos os itens já usados, do mais comprado ao menos comprado, com busca. Tocar no item põe na lista de novo.
 - Talvez esteja na hora: depois de 3 compras do mesmo item, sugere quando ele deve estar acabando.
 - Convite por link, mandar a lista por mensagem, cópia de segurança (baixar e restaurar).
 - Desfazer em quase tudo.
