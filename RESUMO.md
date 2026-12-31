@@ -66,9 +66,12 @@ No ar desde 30/12/2026:
 
 - Login com Google e gravação testados com duas contas na mesma lista.
 
+Testado nos celulares (S24 Ultra, Android) pelo Rodrigo em 30/12/2026:
+- Instalação, botão Atualizar e pôr itens na lista: funcionando e rápido.
+
 Falta testar:
-- Sincronia real entre dois celulares.
-- Instalação no celular.
+- Usar sem sinal no mercado, no celular de verdade.
+- Fechar uma compra de verdade e ver o histórico nos dois celulares.
 
 ## Endereço
 

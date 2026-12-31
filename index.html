@@ -76,7 +76,9 @@ nav [aria-current=page]{color:var(--red)}
 #toast span{flex:1;overflow-wrap:anywhere}#toast button{font-weight:600;color:var(--pop);padding:0 12px}
 dialog{border:1px solid var(--line);border-radius:26px;padding:24px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000b}
 dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}dialog label input,dialog label select,#gate label input{margin-top:6px;font-size:16px;font-weight:400}
-.duo{display:grid;grid-template-columns:2fr 3fr;gap:12px}@media(max-height:560px){body:has(#q:focus,#find:focus,#nome:focus) nav{display:none}dialog{padding:18px 20px}}
+.duo{display:grid;grid-template-columns:2fr 3fr;gap:12px}@media(max-height:560px){body:has(#q:focus,#find:focus,#nome:focus) nav{display:none}}
+@media(max-height:560px) and (max-width:500px){dialog{padding:14px 18px;max-height:calc(100% - 12px)}dialog h2{font-size:21px;padding-bottom:8px}dialog label{margin-bottom:10px}dialog label input,dialog label select{height:46px;margin-top:4px}#eWhen,#eMore{display:none}} /* teclado aberto: só o que importa */
+h2:focus{outline:0}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.btns .main{flex:1}
 #gate{position:fixed;inset:0;z-index:9;background:radial-gradient(75% 38% at 50% 40%,#1b2a1c,transparent) var(--bg);overflow:auto;padding-block:calc(40px + env(safe-area-inset-top,0px)) calc(36px + env(safe-area-inset-bottom,0px))}
 #gate .wrap{max-width:440px;min-height:100%;display:grid;align-content:end;gap:16px}#gate h1{font-size:48px}#gate .g{width:76px;height:76px;color:var(--pop);stroke-width:2.1;margin:0 0 4px -6px}#gate p{color:var(--dim)}#gate label{margin:0}#gate input{border:0}
@@ -110,7 +112,7 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
   <button class="txt" id="gBack">Voltar</button>
 </div></section>
 
-<dialog id="dEdit"><form id="fEdit" method="dialog" autocomplete="off"><h2 id="eT">Editar item</h2>
+<dialog id="dEdit"><form id="fEdit" method="dialog" autocomplete="off"><h2 id="eT" tabindex="-1" autofocus>Editar item</h2>
 <label>Nome<input id="eName" maxlength="80" required></label>
 <div class="duo"><label>Quantidade<input id="eQty" maxlength="20" placeholder="2 ou 1,5 kg"></label>
 <label>Corredor<select id="eSec"></select></label></div>
@@ -120,7 +122,7 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
 <div class="btns"><button type="button" class="sec" id="eX">Fechar</button><button class="main" id="eOk">Salvar</button></div>
 <div class="btns" id="eMore"><button type="button" class="txt" id="eOff">Tirar da lista</button><button type="button" class="txt" id="eDel">Apagar de vez</button></div>
 </form></dialog>
-<dialog id="dEnd"><form id="fEnd" method="dialog" autocomplete="off"><h2>Fechar compra</h2>
+<dialog id="dEnd"><form id="fEnd" method="dialog" autocomplete="off"><h2 tabindex="-1" autofocus>Fechar compra</h2>
 <p id="endT" style="margin-bottom:14px"></p>
 <label>Onde foi (opcional)<input id="nPlace" maxlength="60"></label>
 <label>Total em R$ (opcional)<input id="nTotal" inputmode="decimal" maxlength="12" placeholder="0,00"></label>
@@ -304,7 +306,7 @@ $('q').oninput=()=>$('q').value.includes('\n')?sendQ():sug();
 $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendQ()}};
 $('eSec').innerHTML=SEC.map(s=>`<option>${s[0]}</option>`).join('');
 function edit(i){editing=i.id;$('eName').value=i.name;$('eQty').value=i.qty;$('eSec').value=SEC.some(x=>x[0]===i.sec)?i.sec:OUT;$('eNote').value=i.note||'';$('eOff').hidden=i.st==='off';$('eWhen').textContent=(i.st==='list'&&i.at>1e12?'Na lista desde '+new Date(i.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')+'.':'')+(i.last?' Última compra em '+dm(i.last)+'.':'');$('eT').textContent='Editar item';$('eOk').textContent='Salvar';$('eMore').hidden=false;$('eErr').textContent='';$('dEdit').showModal()}
-function novo(p){adding={};$('eName').value=p?.name||'';$('eQty').value=p?.qty||'';$('eNote').value='';$('eWhen').textContent='';$('eT').textContent='Novo item';$('eOk').textContent='Pôr na lista';$('eMore').hidden=true;$('eErr').textContent='';fill();$('dEdit').showModal();if(p)$('eQty').focus()}
+function novo(p){adding={};$('eName').value=p?.name||'';$('eQty').value=p?.qty||'';$('eNote').value='';$('eWhen').textContent='';$('eT').textContent='Novo item';$('eOk').textContent='Pôr na lista';$('eMore').hidden=true;$('eErr').textContent='';fill();$('dEdit').showModal();$(p?'eQty':'eName').focus()}
 function fill(){const p=parse($('eName').value),e=p&&byName(p.name);if(!adding.sec)$('eSec').value=e&&SEC.some(x=>x[0]===e.sec)?e.sec:p?guess(p.name):OUT;if(!adding.note)$('eNote').value=e?.note||''} // corredor e observação vêm sozinhos, até a pessoa mexer
 $('eSec').onchange=()=>{if(adding)adding.sec=true};$('eNote').oninput=()=>{if(adding)adding.note=true};
 $('dEdit').addEventListener('close',()=>{editing=adding=null;if(wait==='form')wait=false});$('eX').onclick=()=>$('dEdit').close();$('nX').onclick=()=>$('dEnd').close();

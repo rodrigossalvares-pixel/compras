@@ -1,5 +1,5 @@
 // Mudou qualquer arquivo publicado? Suba o número do V. É isso que faz aparecer "Tem versão nova" nos celulares.
-const V='compras-v10',CORE=['./','config.js','fb.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/fraunces.woff2','fonts/figtree.woff2'];
+const V='compras-v11',CORE=['./','config.js','fb.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/fraunces.woff2','fonts/figtree.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'}))))));
 // a versão nova espera o toque em Atualizar, ou o app ser fechado e aberto de novo
 self.addEventListener('message',e=>{if(e.data==='atualizar')self.skipWaiting()});
