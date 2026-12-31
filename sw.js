@@ -1,5 +1,5 @@
 // Mudou qualquer arquivo publicado? Suba o número do V. É isso que faz aparecer "Tem versão nova" nos celulares.
-const V='compras-v16',CORE=['./','config.js','fb.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge.png','fonts/onest.woff2'];
+const V='compras-v17',CORE=['./','config.js','fb.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge.png','fonts/onest.woff2'];
 // No endereço antigo (GitHub Pages), esta versão só limpa: para os avisos, apaga o que estava guardado e sai.
 const ANTIGO=/\.github\.io$/.test(location.hostname);
 self.addEventListener('install',e=>ANTIGO||e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'}))))));
