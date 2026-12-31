@@ -36,7 +36,7 @@ button{transition:transform .12s,opacity .12s}button:active:not(:disabled){trans
 
 header{padding-block:calc(26px + env(safe-area-inset-top,0px)) 12px;flex:none}
 header .t{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:34px;font-weight:400;letter-spacing:-.025em}#count{font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}#count:empty,#date:empty{display:none}#date{font-size:14px;color:var(--dim);margin-top:6px}#date::first-letter{text-transform:uppercase}#title{overflow-wrap:anywhere}
+h1{font-size:34px;font-weight:400;letter-spacing:-.025em}#count{font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}#count:empty,#date:empty,#eWhen:empty{display:none}#date{font-size:14px;color:var(--dim);margin-top:6px}#date::first-letter{text-transform:uppercase}#title{overflow-wrap:anywhere}
 #add{display:flex;gap:4px;margin-top:18px;padding:5px;background:var(--field);border:1px solid var(--line);border-radius:20px;transition:border-color .15s}#add:focus-within{border-color:#d6ee8680}
 #q{flex:1;height:48px;padding:12px 14px;border:0;outline:0!important;background:none;color:var(--ink);line-height:24px;resize:none;overflow:hidden;white-space:nowrap}#q::placeholder{color:var(--dim)}
 #addb{flex:none;width:48px;min-height:48px;padding:0;border-radius:15px;font-size:27px;font-weight:400;line-height:1}
@@ -115,6 +115,7 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
 <div class="duo"><label>Quantidade<input id="eQty" maxlength="20" placeholder="2 ou 1,5 kg"></label>
 <label>Corredor<select id="eSec"></select></label></div>
 <label>Observação<input id="eNote" maxlength="120" placeholder="Ex.: marca, sem lactose"></label>
+<p id="eWhen" class="hint" style="margin:-4px 0 12px"></p>
 <p id="eErr" role="alert" class="err"></p>
 <div class="btns"><button type="button" class="sec" id="eX">Fechar</button><button class="main" id="eOk">Salvar</button></div>
 <div class="btns" id="eMore"><button type="button" class="txt" id="eOff">Tirar da lista</button><button type="button" class="txt" id="eDel">Apagar de vez</button></div>
@@ -218,7 +219,9 @@ const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const qt=q=>q?`<span class="qty">${esc(/^\d+$/.test(q)?q+'×':q)}</span>`:'';
 const tick='<span class="box"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></span>';
 const who=i=>i.by&&i.by!==me?'por '+i.by:'';
-const row=i=>`<div class="row${i.st==='cart'?' on':''}${i.id===pop?' pop':''}"><button class="go" role="checkbox" aria-checked="${i.st==='cart'}" data-a="tick" data-id="${esc(i.id)}">${tick}<span><b>${esc(i.name)}</b><small>${esc([i.note,who(i)].filter(Boolean).join(' · '))}</small></span>${qt(i.qty)}</button><button class="more" data-a="edit" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.name)}">⋯</button></div>`;
+const dm=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',...(new Date(t).getFullYear()!==new Date().getFullYear()&&{year:'numeric'})});
+const since=i=>i.st==='list'&&i.at>1e12?(who(i)||'por você')+', '+day(i.at):who(i); // at = quando entrou na lista
+const row=i=>`<div class="row${i.st==='cart'?' on':''}${i.id===pop?' pop':''}"><button class="go" role="checkbox" aria-checked="${i.st==='cart'}" data-a="tick" data-id="${esc(i.id)}">${tick}<span><b>${esc(i.name)}</b><small>${esc([i.note,since(i)].filter(Boolean).join(' · '))}</small></span>${qt(i.qty)}</button><button class="more" data-a="edit" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.name)}">⋯</button></div>`;
 const plus=(id,name,on,x='')=>`<button class="plus${on?' ok':''}" data-a="back" data-id="${esc(id)}" ${x} aria-label="${on?esc(name)+' já está na lista':'Pôr '+esc(name)+' na lista'}"${on?' disabled':''}>${on?'✓':'+'}</button>`;
 const az=(a,b)=>a.name.localeCompare(b.name,'pt-BR');
 function vLista(){const L=S.L.filter(i=>i.st==='list'),C=S.L.filter(i=>i.st==='cart').sort((a,b)=>b.at-a.at),due=S.L.filter(i=>i.st==='off'&&i.due).sort((a,b)=>b.last-a.last).slice(0,5);let h='';
@@ -227,7 +230,7 @@ function vLista(){const L=S.L.filter(i=>i.st==='list'),C=S.L.filter(i=>i.st==='c
  if(C.length)h+=`<section><h2>No carrinho</h2><div class="card">${C.map(row).join('')}</div></section><div class="end"><button class="main" data-a="end">Fechar compra (${C.length})</button></div>`;
  if(due.length)h+=`<section><h2>Talvez esteja na hora</h2><p class="hint">Pelo ritmo das últimas compras.</p><div class="card">${due.map(always).join('')}</div></section>`;
  if(L.length)h+=`<div class="end"><button class="sec" data-a="copy">Mandar a lista por mensagem</button></div>`;return h}
-const always=i=>`<div class="row"><button class="go" data-a="back" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${i.st==='list'?'Já está na lista':i.st==='cart'?'No carrinho':i.buys.length?pl(i.buys.length,'compra','compras')+' · última '+day(i.last):'Ainda não comprado'}</small></span></button><button class="more" data-a="edit" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.name)}">⋯</button>${plus(i.id,i.name,i.st==='list')}</div>`;
+const always=i=>`<div class="row"><button class="go" data-a="back" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${i.st==='list'?'Já está na lista':i.st==='cart'?'No carrinho':i.buys.length?pl(i.buys.length,'compra','compras')+' · última '+day(i.last)+', '+dm(i.last):'Ainda não comprado'}</small></span></button><button class="more" data-a="edit" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.name)}">⋯</button>${plus(i.id,i.name,i.st==='list')}</div>`;
 const tip='<p class="hint" style="padding-top:14px">Toque no item para pôr na lista.</p>';
 function vSempre(){const f=norm(find),L=S.L.filter(i=>!f||norm(i.name).includes(f)).sort((a,b)=>b.buys.length-a.buys.length||b.last-a.last||az(a,b));
  if(!S.L.length)return `<div class="empty"><h2>Nada por aqui ainda</h2><p>Tudo que entrar na lista fica guardado nesta tela, do mais comprado ao menos comprado.</p></div>`;
@@ -300,8 +303,8 @@ $('add').onsubmit=e=>{e.preventDefault();sendQ()};
 $('q').oninput=()=>$('q').value.includes('\n')?sendQ():sug();
 $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendQ()}};
 $('eSec').innerHTML=SEC.map(s=>`<option>${s[0]}</option>`).join('');
-function edit(i){editing=i.id;$('eName').value=i.name;$('eQty').value=i.qty;$('eSec').value=SEC.some(x=>x[0]===i.sec)?i.sec:OUT;$('eNote').value=i.note||'';$('eOff').hidden=i.st==='off';$('eT').textContent='Editar item';$('eOk').textContent='Salvar';$('eMore').hidden=false;$('eErr').textContent='';$('dEdit').showModal()}
-function novo(p){adding={};$('eName').value=p?.name||'';$('eQty').value=p?.qty||'';$('eNote').value='';$('eT').textContent='Novo item';$('eOk').textContent='Pôr na lista';$('eMore').hidden=true;$('eErr').textContent='';fill();$('dEdit').showModal();if(p)$('eQty').focus()}
+function edit(i){editing=i.id;$('eName').value=i.name;$('eQty').value=i.qty;$('eSec').value=SEC.some(x=>x[0]===i.sec)?i.sec:OUT;$('eNote').value=i.note||'';$('eOff').hidden=i.st==='off';$('eWhen').textContent=(i.st==='list'&&i.at>1e12?'Na lista desde '+new Date(i.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')+'.':'')+(i.last?' Última compra em '+dm(i.last)+'.':'');$('eT').textContent='Editar item';$('eOk').textContent='Salvar';$('eMore').hidden=false;$('eErr').textContent='';$('dEdit').showModal()}
+function novo(p){adding={};$('eName').value=p?.name||'';$('eQty').value=p?.qty||'';$('eNote').value='';$('eWhen').textContent='';$('eT').textContent='Novo item';$('eOk').textContent='Pôr na lista';$('eMore').hidden=true;$('eErr').textContent='';fill();$('dEdit').showModal();if(p)$('eQty').focus()}
 function fill(){const p=parse($('eName').value),e=p&&byName(p.name);if(!adding.sec)$('eSec').value=e&&SEC.some(x=>x[0]===e.sec)?e.sec:p?guess(p.name):OUT;if(!adding.note)$('eNote').value=e?.note||''} // corredor e observação vêm sozinhos, até a pessoa mexer
 $('eSec').onchange=()=>{if(adding)adding.sec=true};$('eNote').oninput=()=>{if(adding)adding.note=true};
 $('dEdit').addEventListener('close',()=>{editing=adding=null;if(wait==='form')wait=false});$('eX').onclick=()=>$('dEdit').close();$('nX').onclick=()=>$('dEnd').close();

@@ -15,6 +15,7 @@ Atualizado em 30/12/2026.
 - Não duplica item. Se já está na lista, só atualiza a quantidade.
 - Carrinho: marcou, vai para "No carrinho", com o mais recente no topo.
 - Fechar compra: guarda no histórico, com local e total opcionais.
+- Cada item mostra quem pôs e quando. Ao abrir, a data completa e o dia da última compra.
 - Histórico por mês, com total gasto. Traz de volta a compra inteira ou um item.
 - Últimas mexidas: as 8 últimas ações, com quem fez e quando. Botão Desmarcar para clique errado.
 - De sempre: todos os itens já usados, do mais comprado ao menos comprado, com busca. Tocar no item põe na lista de novo.
