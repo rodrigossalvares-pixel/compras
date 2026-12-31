@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Nossa Casa</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0c0b">
@@ -76,6 +76,7 @@ nav [aria-current=page]{color:var(--red)}
 #toast span{flex:1;overflow-wrap:anywhere}#toast button{font-weight:600;color:var(--pop);padding:0 12px}
 dialog{border:1px solid var(--line);border-radius:26px;padding:24px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000b}
 dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}dialog label input,dialog label select,#gate label input{margin-top:6px;font-size:16px;font-weight:400}
+.duo{display:grid;grid-template-columns:2fr 3fr;gap:12px}@media(max-height:560px){body:has(#q:focus,#find:focus,#nome:focus) nav{display:none}dialog{padding:18px 20px}}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.btns .main{flex:1}
 #gate{position:fixed;inset:0;z-index:9;background:radial-gradient(75% 38% at 50% 40%,#1b2a1c,transparent) var(--bg);overflow:auto;padding-block:calc(40px + env(safe-area-inset-top,0px)) calc(36px + env(safe-area-inset-bottom,0px))}
 #gate .wrap{max-width:440px;min-height:100%;display:grid;align-content:end;gap:16px}#gate h1{font-size:48px}#gate .g{width:76px;height:76px;color:var(--pop);stroke-width:2.1;margin:0 0 4px -6px}#gate p{color:var(--dim)}#gate label{margin:0}#gate input{border:0}
@@ -86,7 +87,7 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
 <body>
 <header><div class="wrap">
   <div class="t"><h1 id="title">Compras</h1><span id="count"></span></div>
-  <form id="add" autocomplete="off"><textarea id="q" rows="1" aria-label="Item para adicionar" placeholder="Ex.: 2 leite, pão, 1,5 kg frango" enterkeyhint="done" autocapitalize="sentences"></textarea><button class="main" id="addb" aria-label="Adicionar à lista">+</button></form>
+  <form id="add" autocomplete="off"><textarea id="q" rows="1" aria-label="Item para adicionar" placeholder="Ex.: 2 leite, pão, 1,5 kg frango" enterkeyhint="done" autocapitalize="sentences"></textarea><button class="main" id="addb" type="button" aria-label="Novo item">+</button></form>
   <div id="sug"></div>
 </div></header>
 <div id="msg" role="status" hidden><div class="wrap" id="msgt"></div></div>
@@ -108,13 +109,14 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
   <button class="txt" id="gBack">Voltar</button>
 </div></section>
 
-<dialog id="dEdit"><form id="fEdit" method="dialog" autocomplete="off"><h2>Editar item</h2>
+<dialog id="dEdit"><form id="fEdit" method="dialog" autocomplete="off"><h2 id="eT">Editar item</h2>
 <label>Nome<input id="eName" maxlength="80" required></label>
-<label>Quantidade<input id="eQty" maxlength="20" placeholder="Ex.: 2 ou 1,5 kg"></label>
-<label>Corredor<select id="eSec"></select></label>
+<div class="duo"><label>Quantidade<input id="eQty" maxlength="20" placeholder="2 ou 1,5 kg"></label>
+<label>Corredor<select id="eSec"></select></label></div>
 <label>Observação<input id="eNote" maxlength="120" placeholder="Ex.: marca, sem lactose"></label>
+<p id="eErr" role="alert" class="err"></p>
 <div class="btns"><button type="button" class="sec" id="eX">Fechar</button><button class="main" id="eOk">Salvar</button></div>
-<div class="btns"><button type="button" class="txt" id="eOff">Tirar da lista</button><button type="button" class="txt" id="eDel">Apagar de vez</button></div>
+<div class="btns" id="eMore"><button type="button" class="txt" id="eOff">Tirar da lista</button><button type="button" class="txt" id="eDel">Apagar de vez</button></div>
 </form></dialog>
 <dialog id="dEnd"><form id="fEnd" method="dialog" autocomplete="off"><h2>Fechar compra</h2>
 <p id="endT" style="margin-bottom:14px"></p>
@@ -175,7 +177,7 @@ function cloud({f,db},code){ // compartilhado, com cópia no aparelho para usar 
   set:(c,id,d)=>f.setDoc(ref(c,id),d).catch(onErr),merge:(c,id,p)=>f.setDoc(ref(c,id),p,{merge:true}).catch(onErr),del:(c,id)=>f.deleteDoc(ref(c,id)).catch(onErr)}}
 function onErr(e){toast(e?.code==='permission-denied'?'O banco recusou o acesso. Falta publicar as regras no Firebase.':e?.code==='resource-exhausted'?'O limite grátis de hoje acabou. Amanhã volta ao normal.':'Não consegui salvar. Tente de novo.')}
 
-let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,deferred=null,ver=0,pop='',wait=false,off='';
+let store=null,mode='',code='',me=LS.get('nome')||'',items=new Map(),trips=new Map(),gotI=0,gotT=0,tab='lista',find='',open=new Set(),undo=null,tTimer,editing=null,adding=null,deferred=null,ver=0,pop='',wait=false,off='';
 const setI=(id,d)=>{items.set(id,d);store.set('items',id,d);draw()},delI=id=>{items.delete(id);store.del('items',id);draw()};
 const patch=(id,p)=>{const o=items.get(id);if(!o)return;items.set(id,{...o,...p});store.merge('items',id,p);draw()};
 const setT=(id,d)=>{trips.set(id,d);store.set('trips',id,d);draw()},delT=id=>{trips.delete(id);store.del('trips',id);draw()};
@@ -190,14 +192,18 @@ function calc(){const T=allT(),cut={},buys={};for(const t of T)for(const i of t.
 const clean=i=>({name:i.name,qty:i.qty||'',sec:i.sec||OUT,note:i.note||'',st:i.st,at:i.at,by:i.by||'',who:i.who||i.by||''});
 const stamp=id=>Math.max(Date.now(),(S.cut[id]||0)+1);
 const byName=n=>{const k=norm(n);return S.L.find(i=>norm(i.name)===k)};
-function put(name,qty,sec,id){ // devolve como desfazer
+function put(name,qty,sec,id,note){ // devolve como desfazer
  const e=(id&&S.L.find(i=>i.id===id))||byName(name);
  if(e){if(e.st==='list'){if(qty&&qty!==e.qty){patch(e.id,{qty});return {r:'qty',u:()=>patch(e.id,{qty:e.qty})}}return {r:'dup'}}
   const o=clean({...e});patch(e.id,{st:'list',at:stamp(e.id),by:me,who:me,qty:qty||(e.st==='cart'?e.qty:'')});return {r:'add',u:()=>patch(e.id,{st:o.st,at:o.at,qty:o.qty,by:o.by,who:o.who})}}
  let k=norm(name).replace(/ /g,'-').slice(0,80);if(items.has(k)||S.cut[k]&&id!==k)k+='-'+Math.random().toString(36).slice(2,7);
- setI(k,clean({name,qty,sec:sec||guess(name),st:'list',at:stamp(k),by:me}));return {r:'add',u:()=>delI(k)}}
+ setI(k,clean({name,qty,sec:sec||guess(name),note,st:'list',at:stamp(k),by:me}));return {r:'add',u:()=>delI(k)}}
 function putMany(a){const us=[];let add=0,dup=0,q=0;for(const i of a){calc();const x=put(i.name,i.qty,i.sec,i.id);x.r==='dup'?dup++:x.r==='qty'?q++:add++;x.u&&us.push(x.u)}
  toast(add>1?add+' itens na lista'+(dup?' ('+dup+' já estavam)':''):add?a.length>1?'1 item novo na lista':a[0].name+' na lista':q?'Quantidade atualizada':a.length>1?'Todos já estavam na lista':a[0].name+' já está na lista',us.length&&(()=>us.reverse().forEach(f=>f())))}
+function putOne(n){ // item vindo do cadastro completo
+ calc();const e=byName(n.name),o=e&&clean(items.get(e.id)),x=put(n.name,n.qty,n.sec,e?.id,n.note);let u=x.u;
+ if(e){const p={sec:n.sec,note:n.note};if(p.sec!==o.sec||p.note!==o.note){patch(e.id,p);u=()=>{x.u?.();patch(e.id,{sec:o.sec,note:o.note})}}}
+ toast(x.r==='add'?(e?e.name:n.name)+' na lista':u?e.name+' atualizado':e.name+' já está na lista',u)}
 function toast(t,u){$('tt').textContent=t;undo=u||null;$('tb').hidden=!u;$('toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>$('toast').hidden=true,u?7000:4500)}
 $('tb').onclick=()=>{const u=undo;undo=null;$('toast').hidden=true;u?.()};
 function status(){const t=mode==='cloud'&&!navigator.onLine?'Sem sinal. Fica salvo no celular e sobe quando a internet voltar.':'';$('msgt').textContent=t;$('msg').hidden=!t}
@@ -284,15 +290,22 @@ const ready=()=>store&&gotI&&gotT;
 const sendQ=()=>{const a=split($('q').value);if(!a.length){$('q').value='';sug();$('q').focus();return toast('Escreva o item e toque no +')}
  if(!ready()){wait=true;return toast('Abrindo a lista. O item entra assim que ela carregar.')} // antes de carregar, gravaria por cima de item que já existe
  $('q').value='';putMany(a)};
-const flush=()=>{if(wait&&ready()){wait=false;if($('q').value.trim())sendQ()}};
+const flush=()=>{if(wait&&ready()){const w=wait;wait=false;if(w==='form'){if(adding)$('fEdit').requestSubmit()}else if($('q').value.trim())sendQ()}};
+$('addb').onclick=()=>split($('q').value).length>1?sendQ():novo(parse($('q').value));
 $('add').onsubmit=e=>{e.preventDefault();sendQ()};
 $('q').oninput=()=>$('q').value.includes('\n')?sendQ():sug();
 $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendQ()}};
 $('eSec').innerHTML=SEC.map(s=>`<option>${s[0]}</option>`).join('');
-function edit(i){editing=i.id;$('eName').value=i.name;$('eQty').value=i.qty;$('eSec').value=SEC.some(x=>x[0]===i.sec)?i.sec:OUT;$('eNote').value=i.note||'';$('eOff').hidden=i.st==='off';$('dEdit').showModal()}
-$('dEdit').addEventListener('close',()=>editing=null);$('eX').onclick=()=>$('dEdit').close();$('nX').onclick=()=>$('dEnd').close();
-$('fEdit').onsubmit=e=>{e.preventDefault();const n=$('eName').value.trim(),id=editing;if(!norm(n))return;calc();const o=byName(n);if(o&&o.id!==id){$('eName').setCustomValidity('Já existe um item com esse nome');$('eName').reportValidity();return}patch(id,{name:n,qty:$('eQty').value.trim(),sec:$('eSec').value,note:$('eNote').value.trim()});$('dEdit').close()};
-$('eName').oninput=()=>$('eName').setCustomValidity('');
+function edit(i){editing=i.id;$('eName').value=i.name;$('eQty').value=i.qty;$('eSec').value=SEC.some(x=>x[0]===i.sec)?i.sec:OUT;$('eNote').value=i.note||'';$('eOff').hidden=i.st==='off';$('eT').textContent='Editar item';$('eOk').textContent='Salvar';$('eMore').hidden=false;$('eErr').textContent='';$('dEdit').showModal()}
+function novo(p){adding={};$('eName').value=p?.name||'';$('eQty').value=p?.qty||'';$('eNote').value='';$('eT').textContent='Novo item';$('eOk').textContent='Pôr na lista';$('eMore').hidden=true;$('eErr').textContent='';fill();$('dEdit').showModal();if(p)$('eQty').focus()}
+function fill(){const p=parse($('eName').value),e=p&&byName(p.name);if(!adding.sec)$('eSec').value=e&&SEC.some(x=>x[0]===e.sec)?e.sec:p?guess(p.name):OUT;if(!adding.note)$('eNote').value=e?.note||''} // corredor e observação vêm sozinhos, até a pessoa mexer
+$('eSec').onchange=()=>{if(adding)adding.sec=true};$('eNote').oninput=()=>{if(adding)adding.note=true};
+$('dEdit').addEventListener('close',()=>{editing=adding=null;if(wait==='form')wait=false});$('eX').onclick=()=>$('dEdit').close();$('nX').onclick=()=>$('dEnd').close();
+$('fEdit').onsubmit=e=>{e.preventDefault();const n=$('eName').value.trim(),id=editing;if(!norm(n))return;
+ if(adding){if(!ready()){wait='form';$('eErr').textContent='Abrindo a lista. O item entra assim que ela carregar.';return}
+  const q=$('eQty').value.trim(),p=q?{name:n[0].toUpperCase()+n.slice(1),qty:q}:parse(n),d={...p,sec:$('eSec').value,note:$('eNote').value.trim()};$('q').value='';$('dEdit').close();return putOne(d)}
+ calc();const o=byName(n);if(o&&o.id!==id){$('eName').setCustomValidity('Já existe um item com esse nome');$('eName').reportValidity();return}patch(id,{name:n,qty:$('eQty').value.trim(),sec:$('eSec').value,note:$('eNote').value.trim()});$('dEdit').close()};
+$('eName').oninput=()=>{$('eName').setCustomValidity('');if(adding)fill()};
 $('eOff').onclick=()=>{const id=editing,o=items.get(id);$('dEdit').close();if(o){patch(id,{st:'off',at:Date.now(),who:me});toast(o.name+' saiu da lista',()=>patch(id,{st:o.st,at:o.at,who:o.who||''}))}};
 $('eDel').onclick=()=>{const id=editing,o=items.get(id);$('dEdit').close();if(o){delI(id);toast(o.name+' apagado',()=>setI(id,{...o}))}};
 const money=s=>{s=s.replace(/[R$\s]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d{1,2})?$/.test(s)?+s:NaN};

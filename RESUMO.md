@@ -10,6 +10,7 @@ Atualizado em 30/12/2026.
 - Lista compartilhada: o que um marca aparece para o outro na hora.
 - Funciona sem sinal: guarda no celular e sobe quando a internet volta.
 - Itens separados por corredor automaticamente (hortifruti, carnes, limpeza etc.).
+- Botão +: abre o cadastro com nome, quantidade, corredor (já sugerido) e observação. Enter no teclado põe direto.
 - Vários itens de uma vez, separados por vírgula ou linha. Entende quantidade ("2 leite", "frango 1,5 kg").
 - Não duplica item. Se já está na lista, só atualiza a quantidade.
 - Carrinho: marcou, vai para "No carrinho", com o mais recente no topo.
