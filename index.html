@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lista de compras</title>
+<title>Nossa Casa</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#103c2f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10231c" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Compras">
+<meta name="apple-mobile-web-app-title" content="Nossa Casa">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -91,7 +91,7 @@ dialog h2{padding:0 0 14px;font-size:26px}dialog label,#gate label{display:block
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tb">Desfazer</button></div>
 
 <section id="gate" hidden><div class="wrap">
-  <h1>Lista de compras</h1>
+  <h1>Nossa Casa</h1>
   <p id="gMsg"></p>
   <button class="main" id="gLogin">Entrar com Google</button>
   <label id="gNameL">Seu nome<input id="gName" maxlength="20" autocomplete="given-name"></label>
@@ -249,7 +249,7 @@ function go(t){tab=t;$('view').innerHTML='';lastH='';$('main').scrollTop=0;draw(
 const link=()=>location.origin+location.pathname+'#L='+code;
 function invite(){$('iLink').value=link();$('dInv').showModal()}
 const send=(d,ok)=>navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(d.url||d.text).then(()=>toast(ok),()=>toast('O navegador não deixou copiar'));
-$('iX').onclick=()=>$('dInv').close();$('iSend').onclick=()=>send({title:'Lista de compras',text:'Nossa lista de compras',url:link()},'Link copiado');
+$('iX').onclick=()=>$('dInv').close();$('iSend').onclick=()=>send({title:'Nossa Casa',text:'Nossa lista de compras',url:link()},'Link copiado');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.tab)return go(b.dataset.tab);const a=b.dataset.a,id=b.dataset.id;if(!a||!store)return;calc();const i=S.L.find(x=>x.id===id);
  if(a==='tick'&&i)patch(id,{st:i.st==='cart'?'list':'cart',at:stamp(id),who:me});
  if(a==='edit'&&i)edit(i);
